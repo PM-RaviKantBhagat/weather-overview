@@ -62,3 +62,16 @@ test('page has exactly one style block and the colour variables are inside it', 
   assert.equal(html.match(/<style>/g).length, 1);
   assert.match(html, /<style>\s*:root\{/);
 });
+
+test('every language in the menu has a complete translation file', () => {
+  const files = new Set(WO.LANGS.filter((l) => l.code !== 'en' && l.code !== 'hi').map((l) => l.file || l.code));
+  const ph = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
+  for (const f of files) {
+    const d = JSON.parse(readFileSync(new URL(`../i18n/${f}.json`, import.meta.url), 'utf8'));
+    for (const k of Object.keys(WO.STR.en)) {
+      assert.ok(d[k], `${f}: missing ${k}`);
+      assert.equal(ph(d[k]), ph(WO.STR.en[k]), `${f}: placeholders differ in ${k}`);
+    }
+  }
+  assert.equal(WO.LANGS.length, 35);
+});

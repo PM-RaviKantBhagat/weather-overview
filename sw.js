@@ -1,7 +1,7 @@
 // Weather Overview service worker: app shell works offline; weather is network-first with the last copy as fallback.
 // It also runs rain and AQI alerts for the home city (on open, and in the background where the browser allows).
 importScripts('/insights.js');
-const VERSION = 'wo-v2';
+const VERSION = 'wo-v3';
 const META = 'wo-meta';
 const SHELL = ['/', '/index.html', '/insights.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
@@ -34,7 +34,7 @@ self.addEventListener('fetch', (e) => {
   }
 
   // App files: network first (so updates land), cache when offline. Icons and fonts: cache first.
-  if (url.origin === location.origin && url.pathname === '/insights.js') {
+  if (url.origin === location.origin && (url.pathname === '/insights.js' || url.pathname.startsWith('/i18n/'))) {
     e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req)));
     return;
   }
@@ -51,7 +51,9 @@ const writeMeta = async (key, val) => (await caches.open(META)).put('/__' + key,
 async function checkAlerts() {
   const home = await readMeta('home');
   if (!home?.q || self.Notification?.permission !== 'granted') return;
-  const res = await fetch('/api/weather?view=summary&q=' + encodeURIComponent(home.q) + (home.lang === 'hi' ? '&lang=hi' : ''));
+  await WO.load(home.lang || 'en');
+  const api = WO.langInfo(home.lang).api;
+  const res = await fetch('/api/weather?view=summary&q=' + encodeURIComponent(home.q) + (api ? '&lang=' + api : ''));
   if (!res.ok) return;
   const s = await res.json();
   const t = WO.translator(home.lang || 'en');

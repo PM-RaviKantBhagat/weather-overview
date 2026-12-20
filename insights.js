@@ -3,7 +3,7 @@
 (function (root) {
   const STR = {
     en: {
-      langBtn: 'हिंदी', langName: 'English', units: 'Switch temperature units', myLocation: 'My location', install: 'Install app',
+      language: 'Language', units: 'Switch temperature units', myLocation: 'My location', install: 'Install app',
       tabOne: 'One city', tabCompare: 'Compare', search: 'Search', addCity: 'Add city',
       searchPh: 'Search a city, e.g. Udupi', comparePh: 'Add a city, e.g. Durgapur, West Bengal',
       searchLabel: 'Search a city, pin code or lat,lon', compareLabel: 'Add a city to compare',
@@ -63,9 +63,12 @@
       noAqi: 'No reading', aqiShort: 'Air quality {v}, {l}', noAqiShort: 'No air quality reading',
       offline: "You're offline. Showing saved weather.", installed: 'Weather Overview is on your home screen',
       footer: 'Weather data by {a}. Free for everyone.',
+      dur_hm: '{h} h {m} min', dur_m: '{m} min',
+      moon_new: 'New moon', moon_waxcres: 'Waxing crescent', moon_first: 'First quarter', moon_waxgib: 'Waxing gibbous',
+      moon_full: 'Full moon', moon_wangib: 'Waning gibbous', moon_last: 'Last quarter', moon_wancres: 'Waning crescent',
     },
     hi: {
-      langBtn: 'English', langName: 'हिंदी', units: 'तापमान इकाई बदलें', myLocation: 'मेरी लोकेशन', install: 'ऐप इंस्टॉल करें',
+      language: 'भाषा', units: 'तापमान इकाई बदलें', myLocation: 'मेरी लोकेशन', install: 'ऐप इंस्टॉल करें',
       tabOne: 'एक शहर', tabCompare: 'तुलना', search: 'खोजें', addCity: 'शहर जोड़ें',
       searchPh: 'शहर खोजें, जैसे उडुपी', comparePh: 'शहर जोड़ें, जैसे दुर्गापुर, पश्चिम बंगाल',
       searchLabel: 'शहर, पिन कोड या lat,lon खोजें', compareLabel: 'तुलना के लिए शहर जोड़ें',
@@ -125,8 +128,64 @@
       noAqi: 'जानकारी नहीं', aqiShort: 'हवा की गुणवत्ता {v}, {l}', noAqiShort: 'हवा की गुणवत्ता की जानकारी नहीं',
       offline: 'आप ऑफ़लाइन हैं। सहेजा गया मौसम दिखा रहे हैं।', installed: 'Weather Overview आपकी होम स्क्रीन पर है',
       footer: 'मौसम डेटा {a} से। सबके लिए मुफ़्त।',
+      dur_hm: '{h} घंटे {m} मिनट', dur_m: '{m} मिनट',
+      moon_new: 'अमावस्या', moon_waxcres: 'शुक्ल पक्ष, बढ़ता चाँद', moon_first: 'शुक्ल अष्टमी', moon_waxgib: 'शुक्ल पक्ष, लगभग पूरा',
+      moon_full: 'पूर्णिमा', moon_wangib: 'कृष्ण पक्ष, घटता चाँद', moon_last: 'कृष्ण अष्टमी', moon_wancres: 'कृष्ण पक्ष, पतला चाँद',
     },
   };
+
+  // code: app language; api: WeatherAPI lang code (null = condition text stays English); file: translation file.
+  const LANGS = [
+    { code: 'en', name: 'English', locale: 'en-IN' },
+    { code: 'hi', name: 'हिंदी', api: 'hi', locale: 'hi-IN', stop: '। ' },
+    { code: 'bn', name: 'বাংলা', api: 'bn', locale: 'bn-IN', stop: '। ' },
+    { code: 'mr', name: 'मराठी', api: 'mr', locale: 'mr-IN' },
+    { code: 'ta', name: 'தமிழ்', api: 'ta', locale: 'ta-IN' },
+    { code: 'te', name: 'తెలుగు', api: 'te', locale: 'te-IN' },
+    { code: 'kn', name: 'ಕನ್ನಡ', api: null, locale: 'kn-IN' },
+    { code: 'gu', name: 'ગુજરાતી', api: null, locale: 'gu-IN' },
+    { code: 'ml', name: 'മലയാളം', api: null, locale: 'ml-IN' },
+    { code: 'or', name: 'ଓଡ଼ିଆ', api: null, locale: 'or-IN', stop: '। ' },
+    { code: 'bg', name: 'Български', api: 'bg', locale: 'bg-BG' },
+    { code: 'zh_tw', name: '繁體中文', api: 'zh_tw', locale: 'zh-TW', stop: '。' },
+    { code: 'zh_yue', name: '粵語', api: 'zh_yue', locale: 'zh-HK', file: 'zh_tw', stop: '。' },
+    { code: 'zh_cmn', name: '普通话', api: 'zh_cmn', locale: 'zh-CN', file: 'zh', stop: '。' },
+    { code: 'zh_wuu', name: '吴语（上海话）', api: 'zh_wuu', locale: 'zh-CN', file: 'zh', stop: '。' },
+    { code: 'zh_hsn', name: '湘语', api: 'zh_hsn', locale: 'zh-CN', file: 'zh', stop: '。' },
+    { code: 'cs', name: 'Čeština', api: 'cs', locale: 'cs-CZ' },
+    { code: 'da', name: 'Dansk', api: 'da', locale: 'da-DK' },
+    { code: 'nl', name: 'Nederlands', api: 'nl', locale: 'nl-NL' },
+    { code: 'fi', name: 'Suomi', api: 'fi', locale: 'fi-FI' },
+    { code: 'el', name: 'Ελληνικά', api: 'el', locale: 'el-GR' },
+    { code: 'hu', name: 'Magyar', api: 'hu', locale: 'hu-HU' },
+    { code: 'it', name: 'Italiano', api: 'it', locale: 'it-IT' },
+    { code: 'jv', name: 'Basa Jawa', api: 'jv', locale: 'jv-ID' },
+    { code: 'ko', name: '한국어', api: 'ko', locale: 'ko-KR' },
+    { code: 'pl', name: 'Polski', api: 'pl', locale: 'pl-PL' },
+    { code: 'ro', name: 'Română', api: 'ro', locale: 'ro-RO' },
+    { code: 'sr', name: 'Српски', api: 'sr', locale: 'sr-RS' },
+    { code: 'si', name: 'සිංහල', api: 'si', locale: 'si-LK' },
+    { code: 'sk', name: 'Slovenčina', api: 'sk', locale: 'sk-SK' },
+    { code: 'sv', name: 'Svenska', api: 'sv', locale: 'sv-SE' },
+    { code: 'tr', name: 'Türkçe', api: 'tr', locale: 'tr-TR' },
+    { code: 'uk', name: 'Українська', api: 'uk', locale: 'uk-UA' },
+    { code: 'vi', name: 'Tiếng Việt', api: 'vi', locale: 'vi-VN' },
+    { code: 'zu', name: 'isiZulu', api: 'zu', locale: 'zu-ZA' },
+  ];
+  const langInfo = (code) => LANGS.find((l) => l.code === code) || LANGS[0];
+
+  // Load a language's words on demand (English and Hindi are built in). Works in the page and the service worker.
+  async function load(code) {
+    const L = langInfo(code), file = L.file || L.code;
+    if (STR[L.code]) return true;
+    if (STR[file]) { STR[L.code] = STR[file]; return true; }
+    try {
+      const res = await fetch('/i18n/' + file + '.json');
+      if (!res.ok) return false;
+      STR[file] = STR[L.code] = await res.json();
+      return true;
+    } catch { return false; }
+  }
 
   const translator = (lang) => (key, p = {}) => {
     const s = (STR[lang] && STR[lang][key]) || STR.en[key] || key;
@@ -138,6 +197,9 @@
 
   const hourText = (hhmm, lang) => {
     const h = +String(hhmm).slice(0, 2);
+    if (lang && lang !== 'en' && lang !== 'hi') {
+      try { return new Intl.DateTimeFormat(langInfo(lang).locale, { hour: 'numeric', timeZone: 'UTC' }).format(Date.UTC(2026, 0, 1, h)); } catch { /* fall through to English */ }
+    }
     if (lang === 'hi') return h === 0 ? 'रात 12' : h < 12 ? `सुबह ${h}` : h === 12 ? 'दोपहर 12' : h < 16 ? `दोपहर ${h - 12}` : h < 19 ? `शाम ${h - 12}` : `रात ${h - 12}`;
     return h === 0 ? '12 am' : h < 12 ? h + ' am' : h === 12 ? '12 pm' : (h - 12) + ' pm';
   };
@@ -240,6 +302,6 @@
     return { frac, up, daylight: s - r, until };
   }
 
-  const api = { STR, translator, aqiIndex, hourText, tips, healthGroups, bestAirHour, ACTIVITIES, hourScore, bestTimes, rainOutlook, toMin, sunInfo };
+  const api = { STR, LANGS, langInfo, load, translator, aqiIndex, hourText, tips, healthGroups, bestAirHour, ACTIVITIES, hourScore, bestTimes, rainOutlook, toMin, sunInfo };
   root.WO = api;
 })(typeof window !== 'undefined' ? window : globalThis);

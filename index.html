@@ -210,10 +210,18 @@
   @keyframes glow{50%{opacity:.55}}
 
   .brand{white-space:nowrap}
+  .lang-select{appearance:none;-webkit-appearance:none;max-width:9.5em;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,rgba(255,255,255,.8) 50%),linear-gradient(135deg,rgba(255,255,255,.8) 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat;font:inherit;font-size:13px;cursor:pointer}
+  .lang-select option{color:#14110a;background:#fff}
   @media (max-width:560px){
     .geo-text{display:none}
     .brand{font-size:17px;gap:7px}.brand svg{width:26px;height:26px}
     .tools{gap:6px}.tools .ghost{padding:7px 11px}
+    .lang-select{max-width:6.5em;padding-right:22px}
+  }
+  @media (max-width:400px){
+    .brand{font-size:15px;gap:6px}.brand svg{width:22px;height:22px}
+    header{gap:8px}
+    .lang-select{max-width:5.6em;font-size:12px}
     .row{grid-template-columns:62px 30px 40px 32px 1fr 32px;gap:7px;padding:9px 4px}
     .hero-main{margin-top:10px}
   }
@@ -280,7 +288,8 @@
     </div>
     <div class="tools">
       <button class="ghost" id="installBtn" hidden>Install app</button>
-      <button class="ghost" id="langBtn" lang="hi">हिंदी</button>
+      <label class="sr-only" for="langSel" id="langLabel">Language</label>
+      <select class="ghost lang-select" id="langSel"></select>
       <button class="ghost" id="unitsBtn" aria-label="Switch temperature units">°C</button>
       <button class="ghost" id="geoBtn" aria-label="Use my location">📍<span class="geo-text" id="geoText"> My location</span></button>
     </div>
@@ -324,24 +333,37 @@
 <script>
 const TOP = ['Mumbai','Delhi','Bengaluru','Hyderabad','Chennai','Kolkata','Pune','Ahmedabad','Bhopal','Udupi'];
 const TOP_HI = { Mumbai: 'मुंबई', Delhi: 'दिल्ली', Bengaluru: 'बेंगलुरु', Hyderabad: 'हैदराबाद', Chennai: 'चेन्नई', Kolkata: 'कोलकाता', Pune: 'पुणे', Ahmedabad: 'अहमदाबाद', Bhopal: 'भोपाल', Udupi: 'उडुपी' };
-const MOON_HI = { 'New Moon': 'अमावस्या', 'Waxing Crescent': 'शुक्ल पक्ष, बढ़ता चाँद', 'First Quarter': 'शुक्ल अष्टमी', 'Waxing Gibbous': 'शुक्ल पक्ष, लगभग पूरा', 'Full Moon': 'पूर्णिमा', 'Waning Gibbous': 'कृष्ण पक्ष, घटता चाँद', 'Last Quarter': 'कृष्ण अष्टमी', 'Waning Crescent': 'कृष्ण पक्ष, पतला चाँद' };
+const MOON_KEY = { 'New Moon': 'moon_new', 'Waxing Crescent': 'moon_waxcres', 'First Quarter': 'moon_first', 'Waxing Gibbous': 'moon_waxgib', 'Full Moon': 'moon_full', 'Waning Gibbous': 'moon_wangib', 'Last Quarter': 'moon_last', 'Waning Crescent': 'moon_wancres' };
 const MAX_COMPARE = 4;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} }, del(k){ try { localStorage.removeItem(k); } catch {} } };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Saved choice, else the phone's language if we have it, else English.
+function pickLang() {
+  const saved = store.get('weatherOverview.lang');
+  if (saved && WO.LANGS.some((l) => l.code === saved)) return saved;
+  const nav = (navigator.languages || [navigator.language || 'en']).map((x) => String(x).toLowerCase());
+  for (const n of nav) {
+    if (/^zh-(tw|hk|mo)|^zh-hant/.test(n)) return n.includes('hk') ? 'zh_yue' : 'zh_tw';
+    if (/^zh/.test(n)) return 'zh_cmn';
+    const hit = WO.LANGS.find((l) => l.code === n.split('-')[0]);
+    if (hit) return hit.code;
+  }
+  return 'en';
+}
 // The Android app adds this bridge; on the web it is absent.
 const Android = window.WOAndroid || null;
 
 const state = {
   units: store.get('weatherOverview.units') || 'C',
-  lang: store.get('weatherOverview.lang') || (/^hi/.test(navigator.language || '') ? 'hi' : 'en'),
+  lang: pickLang(),
   act: store.get('weatherOverview.act') || 'walk',
   mode: 'one', city: null, data: null, compare: [], dayIndex: null, loadedAt: 0,
 };
 let t = WO.translator(state.lang);
-const LOCALE = () => (state.lang === 'hi' ? 'hi-IN' : 'en-IN');
-const langQ = () => (state.lang === 'hi' ? '&lang=hi' : '');
+const LOCALE = () => WO.langInfo(state.lang).locale;
+const langQ = () => { const a = WO.langInfo(state.lang).api; return a ? '&lang=' + a : ''; };
 
 // ---------- formatting ----------
 const deg = (c) => c == null ? '—' : Math.round(state.units === 'F' ? c * 9 / 5 + 32 : c);
@@ -351,8 +373,8 @@ const uvLabel = (u) => t(u < 3 ? 'uv_low' : u < 6 ? 'uv_mod' : u < 8 ? 'uv_high'
 const humLabel = (h) => t(h < 40 ? 'dry' : h <= 70 ? 'comfy' : 'sticky');
 const dayName = (iso, i) => i === 0 ? t('today') : new Date(iso + 'T12:00:00').toLocaleDateString(LOCALE(), { weekday: 'short' });
 const hourLabel = (hhmm) => WO.hourText(hhmm, state.lang);
-const dur = (min) => { const h = Math.floor(min / 60), m = min % 60; return state.lang === 'hi' ? (h ? `${h} घंटे ` : '') + `${m} मिनट` : (h ? `${h} h ` : '') + `${m} min`; };
-const dot = () => (state.lang === 'hi' ? '। ' : '. ');
+const dur = (min) => { const h = Math.floor(min / 60), m = min % 60; return h ? t('dur_hm', { h, m }) : t('dur_m', { m }); };
+const dot = () => WO.langInfo(state.lang).stop || '. ';
 const cityName = (c) => (state.lang === 'hi' && TOP_HI[c]) || c;
 
 // ---------- saved cities (on this device only) ----------
@@ -374,8 +396,15 @@ const alertsOn = () => (Android ? Android.alertsEnabled() : store.get('weatherOv
 const STORM = [1087, 1273, 1276, 1279, 1282];
 const SNOW = [1066, 1069, 1072, 1114, 1117, 1168, 1171, 1204, 1207, 1210, 1213, 1216, 1219, 1222, 1225, 1237, 1249, 1252, 1255, 1258, 1261, 1264];
 const RAIN = [1063, 1150, 1153, 1180, 1183, 1186, 1189, 1192, 1195, 1198, 1201, 1240, 1243, 1246];
-const FOG = [1030, 1135, 1147];
-function weatherGroup(code, text = '') {
+const FOG = [1030, 1036, 1039, 1135, 1147];
+// WeatherAPI's icon number is the same in every language, so it decides first; codes and words are the fallback.
+const ICON_GROUP = { 113: 'clear', 116: 'partly', 119: 'cloudy', 122: 'cloudy', 143: 'fog', 149: 'fog', 152: 'fog', 248: 'fog', 260: 'fog' };
+[200, 386, 389, 392, 395].forEach((n) => { ICON_GROUP[n] = 'storm'; });
+[176, 263, 266, 281, 284, 293, 296, 299, 302, 305, 308, 311, 314, 353, 356, 359].forEach((n) => { ICON_GROUP[n] = 'rain'; });
+[179, 182, 185, 227, 230, 317, 320, 323, 326, 329, 332, 335, 338, 350, 362, 365, 368, 371, 374, 377].forEach((n) => { ICON_GROUP[n] = 'snow'; });
+function weatherGroup(code, text = '', icon = '') {
+  const n = +((String(icon).match(/(\d+)\.png/) || [])[1]);
+  if (ICON_GROUP[n]) return ICON_GROUP[n];
   const t = String(text).toLowerCase();
   if (STORM.includes(code) || /thunder|गरज|तूफ़ान|तूफान/.test(t)) return 'storm';
   if (SNOW.includes(code) || /snow|sleet|blizzard|ice|बर्फ|हिम|ओले/.test(t)) return 'snow';
@@ -402,8 +431,8 @@ const TINT = { cloudy: 'rgba(105,115,135,.42)', fog: 'rgba(175,175,188,.42)', ra
 const rnd = (a, b) => a + Math.random() * (b - a);
 let skyKey = '';
 
-function applySky(localTime, isDay, code, text) {
-  const period = periodOf(localTime, isDay), wx = weatherGroup(code, text);
+function applySky(localTime, isDay, code, text, icon) {
+  const period = periodOf(localTime, isDay), wx = weatherGroup(code, text, icon);
   const key = period + wx;
   if (key === skyKey) return { period, wx };
   skyKey = key;
@@ -601,7 +630,7 @@ function sunMoonPanel(d) {
     </svg>
     <div class="sm-note">${esc(t('daylight', { h: Math.floor(s.daylight / 60), m: s.daylight % 60 }) + dot() + t(s.up ? 'sunUp' : 'sunDown', { x: dur(s.until) }) + dot().trim())}</div>`;
   }
-  const phase = f.moonPhase ? (state.lang === 'hi' ? MOON_HI[f.moonPhase] || f.moonPhase : f.moonPhase) : '';
+  const phase = f.moonPhase ? (MOON_KEY[f.moonPhase] ? t(MOON_KEY[f.moonPhase]) : f.moonPhase) : '';
   return `<div class="panel" id="sunmoon"><h3>${t('sunTitle')}</h3><div class="sunmoon"><div>${arc}</div>
     <div class="moonbox">${moonSvg(f.moonIllumination, f.moonPhase)}<b>${esc(phase)}</b>
       ${f.moonIllumination != null ? `<span>${esc(t('moonLit', { p: f.moonIllumination }))}</span>` : ''}
@@ -702,7 +731,7 @@ function alertBlock(a) {
 
 function renderSingle() {
   const d = state.data, c = d.current, today = d.forecast[0] || {};
-  const { period, wx } = applySky(d.location.localTime, c.isDay, c.conditionCode, c.condition);
+  const { period, wx } = applySky(d.location.localTime, c.isDay, c.conditionCode, c.condition, c.icon);
   const next = d.next24h.map((h, i) => (i === 0 ? { ...h, isNow: true } : h));
   const lows = d.forecast.map((f) => deg(f.min)), highs = d.forecast.map((f) => deg(f.max));
   const wLo = Math.min(...lows), wHi = Math.max(...highs), wSpan = Math.max(1, wHi - wLo);
@@ -796,7 +825,7 @@ const svgUrl = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent
 function loadImg(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; }); }
 async function makeCard() {
   const d = state.data, c = d.current, today = d.forecast[0] || {};
-  const period = periodOf(d.location.localTime, c.isDay), wx = weatherGroup(c.conditionCode, c.condition);
+  const period = periodOf(d.location.localTime, c.isDay), wx = weatherGroup(c.conditionCode, c.condition, c.icon);
   const [a, b, z] = PALETTE[period];
   const W = 1080, H = 1350, cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
@@ -913,7 +942,7 @@ async function loadCompare() {
 
 function renderCompare(cities) {
   const ok = cities.filter((c) => c.summary);
-  if (ok[0]) applySky(ok[0].location.localTime, ok[0].summary.isDay, ok[0].summary.conditionCode, ok[0].summary.condition);
+  if (ok[0]) applySky(ok[0].location.localTime, ok[0].summary.isDay, ok[0].summary.conditionCode, ok[0].summary.condition, ok[0].summary.icon);
   const rows = [
     [t('r_temp'), (s) => s.temp, null, temp],
     [t('r_feels'), (s) => s.feelsLike, 'near24', temp],
@@ -935,7 +964,7 @@ function renderCompare(cities) {
   $('compareOut').innerHTML = `
   <div class="cgrid">${cities.map((c) => {
     if (!c.summary) return `<div class="ccard"><div class="name">${esc(c.query)}</div><div class="status error" style="margin-top:6px">${esc(c.error.message)}</div></div>`;
-    const s = c.summary, per = periodOf(c.location.localTime, s.isDay), g = weatherGroup(s.conditionCode, s.condition);
+    const s = c.summary, per = periodOf(c.location.localTime, s.isDay), g = weatherGroup(s.conditionCode, s.condition, s.icon);
     return `<button class="ccard" data-q="${esc(c.query)}" aria-label="${esc(t('open', { x: c.location.name }))}">
       ${wxIcon(g, per, s.condition)}
       <div class="name">${esc(c.location.name)}</div><div class="cl">${esc(c.location.region)}</div>
@@ -958,7 +987,10 @@ function renderCompare(cities) {
 // ---------- language, mode, units, location, refresh ----------
 function applyStatic() {
   document.documentElement.lang = state.lang;
-  $('langBtn').textContent = t('langBtn');
+  $('langLabel').textContent = t('language');
+  $('langSel').setAttribute('aria-label', t('language'));
+  if (!$('langSel').options.length) $('langSel').innerHTML = WO.LANGS.map((l) => `<option value="${l.code}" lang="${l.locale}">${esc(l.name)}</option>`).join('');
+  $('langSel').value = state.lang;
   $('installBtn').textContent = t('install');
   $('unitsBtn').setAttribute('aria-label', t('units'));
   $('geoBtn').setAttribute('aria-label', t('myLocation'));
@@ -982,8 +1014,10 @@ function setMode(m) {
 }
 function refresh() { if (state.mode === 'compare') loadCompare(); else if (state.city) loadCity(state.city); }
 
-$('langBtn').onclick = () => {
-  state.lang = state.lang === 'hi' ? 'en' : 'hi';
+$('langSel').onchange = async () => {
+  const code = $('langSel').value;
+  if (!(await WO.load(code))) { $('langSel').value = state.lang; return toast('Could not load that language. Check your connection.'); }
+  state.lang = code;
   store.set('weatherOverview.lang', state.lang);
   t = WO.translator(state.lang);
   applyStatic();
@@ -1044,6 +1078,9 @@ window.addEventListener('offline', () => toast(t('offline')));
 
 // ---------- start: URL → last city → Mumbai ----------
 const params = new URLSearchParams(location.search); // read before setURL rewrites it
+(async () => {
+if (!(await WO.load(state.lang))) state.lang = 'en';
+t = WO.translator(state.lang);
 applyStatic();
 if (params.get('cities')) {
   state.compare = params.get('cities').split('|').filter(Boolean).slice(0, MAX_COMPARE);
@@ -1055,6 +1092,7 @@ if (params.get('cities')) {
   state.compare = (store.get('weatherOverview.compare') || '').split('|').filter(Boolean);
   loadCity(params.get('city') || store.get('weatherOverview.lastCity') || 'Mumbai, India');
 }
+})();
 </script>
 </body>
 </html>
