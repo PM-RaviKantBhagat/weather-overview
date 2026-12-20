@@ -189,9 +189,6 @@
   footer{margin-top:24px;color:var(--ink-3);font-size:12.5px;text-align:center}
   footer a{color:var(--ink-2)}
   .credit{margin-top:6px;white-space:pre-wrap}
-  details{margin-top:10px;text-align:left}
-  summary{cursor:pointer}
-  pre{background:var(--glass-strong);border:1px solid var(--line);border-radius:14px;padding:12px;max-height:320px;overflow:auto;font-size:12px;color:var(--ink-2);margin-top:8px}
   .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);background:rgba(15,18,30,.92);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:3}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   .ghost-block{background:var(--glass);border-radius:26px;margin-bottom:14px;animation:breathe 1.4s ease-in-out infinite}
@@ -264,7 +261,6 @@
   <footer class="shadow-text">
     Weather data by <a href="https://www.weatherapi.com/" title="Free Weather API" target="_blank" rel="noopener">WeatherAPI.com</a>. Free for everyone.
     <p class="credit">© 2026 Firstbeam Labs  ·  Built by Ravi Kant Bhagat.</p>
-    <details id="dev"><summary>Developer view (raw JSON)</summary><pre id="raw">—</pre></details>
   </footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -608,7 +604,6 @@ function renderSingle() {
   });
   $('shareBtn').onclick = share;
   startClock(d.location.tz);
-  $('raw').textContent = JSON.stringify(d, null, 2);
 }
 
 async function share() {
@@ -683,7 +678,6 @@ function renderCompare(cities) {
     }).join('')}</tbody></table></div></div>` : ''}`;
 
   document.querySelectorAll('.ccard[data-q]').forEach((b) => b.onclick = () => { setMode('one'); loadCity(b.dataset.q); });
-  $('raw').textContent = JSON.stringify(cities, null, 2);
 }
 
 // ---------- mode, units, location, refresh ----------
