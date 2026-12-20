@@ -9,7 +9,12 @@
 <meta property="og:description" content="Live weather, Air Quality Index, 7-day hourly forecast and city compare.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0e1433">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛅</text></svg>">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -221,6 +226,7 @@
       Weather Overview
     </div>
     <div class="tools">
+      <button class="ghost" id="installBtn" hidden>Install app</button>
       <button class="ghost" id="unitsBtn" aria-label="Switch temperature units">°C</button>
       <button class="ghost" id="geoBtn" aria-label="Use my location">📍<span class="geo-text"> My location</span></button>
     </div>
@@ -730,6 +736,21 @@ document.querySelectorAll('#chips .chip').forEach((b) => b.onclick = () => { $('
 // Auto-refresh hourly, and on return to the tab if data is older than 30 min.
 setInterval(refresh, 60 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state.loadedAt && Date.now() - state.loadedAt > 30 * 60 * 1000) refresh(); });
+
+// ---------- installable app ----------
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; $('installBtn').hidden = false; });
+$('installBtn').onclick = async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  const { outcome } = await installEvt.userChoice;
+  installEvt = null;
+  $('installBtn').hidden = true;
+  if (outcome === 'accepted') toast('Weather Overview is on your home screen');
+};
+window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+window.addEventListener('offline', () => toast("You're offline. Showing saved weather."));
 
 // ---------- start: URL → last city → Mumbai ----------
 const params = new URLSearchParams(location.search);
