@@ -81,8 +81,8 @@
   .search input::placeholder{color:var(--ink-3)}
   .go{background:var(--accent);color:#14110a;border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px}
   .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;margin-bottom:18px;scrollbar-width:none}
-  .chip{flex:none;border-radius:999px;padding:6px 13px;font-size:13px;color:var(--ink-2);border:1px solid var(--line-soft);background:rgba(255,255,255,.06);transition:background .2s,color .2s}
-  .chip:hover{background:rgba(255,255,255,.14);color:var(--ink)}
+  .chip{flex:none;border-radius:999px;padding:6px 13px;font-size:13px;color:var(--ink);border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:background .2s}
+  .chip:hover{background:var(--glass-strong)}
   .chip[aria-pressed="true"]{background:rgba(255,255,255,.92);color:#14110a;border-color:transparent}
   .chip .x{margin-left:6px;opacity:.6}
 
