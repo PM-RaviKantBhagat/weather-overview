@@ -1,0 +1,11 @@
+{
+  "name": "weather-overview",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Weather Overview: Sky Credit Score, 7-day hourly forecast and multi-city compare, powered by WeatherAPI.com",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=20" }
+}
