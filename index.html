@@ -103,6 +103,9 @@
   .place{font-family:'Space Grotesk';font-size:26px;font-weight:600}
   .sub{color:var(--dim);font-size:13px;margin-top:2px}
   .updated{color:var(--faint);font-size:12px;margin-top:4px}
+  .side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;text-align:right}
+  .clock{font-family:'Space Grotesk';font-size:30px;font-weight:700;line-height:1}
+  .clock-date{font-size:12px;color:var(--dim);margin-top:4px}
 
   .now{display:flex;align-items:center;gap:14px;margin-bottom:16px}
   .now img{width:64px;height:64px}
@@ -258,6 +261,25 @@ function skyEmoji(period, wx) {
   return { storm: '⛈️', snow: '❄️', rain: '🌧️', fog: '🌫️', cloudy: '☁️' }[wx] || (period === 'night' ? '🌙' : wx === 'partly' ? '⛅' : '☀️');
 }
 const rnd = (a, b) => a + Math.random() * (b - a);
+
+// ---------- live local clock in the city's time zone ----------
+let clockTimer;
+function fmtLocal(tz, opts) {
+  try { return new Intl.DateTimeFormat('en-IN', { timeZone: tz, ...opts }).format(new Date()); } catch { return ''; }
+}
+const localClock = (tz) => fmtLocal(tz, { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase();
+const localDate = (tz) => fmtLocal(tz, { weekday: 'long', day: 'numeric', month: 'short' });
+function startClock(tz) {
+  clearInterval(clockTimer);
+  const tick = () => {
+    const c = $('clock'), dd = $('clockDate');
+    if (!c) return clearInterval(clockTimer);
+    c.textContent = localClock(tz);
+    dd.textContent = localDate(tz);
+  };
+  tick();
+  clockTimer = setInterval(tick, 15000);
+}
 function applySky(localTime, isDay, code, text) {
   const period = periodOf(localTime, isDay), wx = weatherGroup(code, text);
   document.body.dataset.period = period;
@@ -396,10 +418,13 @@ function renderSingle() {
       <div>
         <div class="greet">${skyEmoji(period, wx)} ${GREET[period]} · ${skyLabel(period, wx)}</div>
         <div class="place">${esc(d.location.name)}</div>
-        <div class="sub">${esc([d.location.region, d.location.country].filter(Boolean).join(', '))} · Local time ${esc(d.location.localTime.slice(11))}</div>
-        <div class="updated">Updated ${esc((d.meta.updatedAt || '').slice(11))}</div>
+        <div class="sub">${esc([d.location.region, d.location.country].filter(Boolean).join(', '))}</div>
+        <div class="updated">Weather updated ${esc((d.meta.updatedAt || '').slice(11))}</div>
       </div>
-      <button class="pill" id="shareBtn">🔗 Share</button>
+      <div class="side">
+        <div aria-live="off"><div class="clock" id="clock">${esc(d.location.localTime.slice(11))}</div><div class="clock-date" id="clockDate">Local time</div></div>
+        <button class="pill" id="shareBtn">🔗 Share</button>
+      </div>
     </div>
     <div class="now"><img src="${esc(c.icon)}" alt=""><div><div class="temp">${temp(c.temp)}</div><div class="muted">${esc(c.condition)} · Feels like ${temp(c.feelsLike)}</div></div></div>
     <div class="grid">
@@ -431,6 +456,7 @@ function renderSingle() {
 
   document.querySelectorAll('.day').forEach((b) => b.onclick = () => { state.dayIndex = +b.dataset.i; renderSingle(); });
   $('shareBtn').onclick = share;
+  startClock(d.location.tz);
   $('raw').textContent = JSON.stringify(d, null, 2);
 }
 
@@ -488,6 +514,7 @@ function renderCompare(cities) {
   $('compareOut').innerHTML = `
   <div class="cgrid">${cities.map((c) => c.summary ? `<button class="ccard" data-q="${esc(c.query)}" aria-label="Open ${esc(c.location.name)} details">
       <div style="font-weight:600">${esc(c.location.name)}</div><div class="sub">${esc(c.location.region)}</div>
+      <div class="muted">🕒 ${esc(localClock(c.location.tz) || c.location.localTime.slice(11))} local time</div>
       <div class="cs">${temp(c.summary.temp)}</div>
       <div class="muted">${esc(c.summary.condition)}</div>
       ${c.summary.aqi != null ? `<div class="muted" style="color:${aqiBand(c.summary.aqi).color}">AQI ${c.summary.aqi} · ${esc(c.summary.aqiLabel)}</div>` : '<div class="muted">AQI not available</div>'}</button>`
