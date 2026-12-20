@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Weather Overview</title>
-<meta name="description" content="Live weather, Air Quality Index, humidity, 7-day hourly forecast and multi-city compare.">
+<meta name="description" content="Live weather, Air Quality Index, rain alerts, 7-day forecast, best time planner and city compare. In English and Hindi.">
 <meta property="og:title" content="Weather Overview">
 <meta property="og:description" content="Live weather, Air Quality Index, 7-day hourly forecast and city compare.">
 <meta property="og:type" content="website">
@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
 <style>
   :root{
     --glass:rgba(10,14,28,.42); --glass-strong:rgba(10,14,28,.6); --line:rgba(255,255,255,.14); --line-soft:rgba(255,255,255,.08);
@@ -214,6 +215,57 @@
     .row{grid-template-columns:62px 30px 40px 32px 1fr 32px;gap:7px;padding:9px 4px}
     .hero-main{margin-top:10px}
   }
+
+  /* ---------- added: tips, saved, alerts, planner, rain, sun & moon, health ---------- */
+  .tips{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+  .tip{display:flex;gap:10px;align-items:flex-start;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:14px;padding:9px 12px;font-size:14.5px;text-shadow:none;max-width:60ch}
+  .tip span:first-child{flex:none;font-size:17px;line-height:1.2}
+  .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .ghost[aria-pressed="true"]{background:rgba(255,255,255,.92);color:#14110a}
+  .chip.saved-chip{border-color:rgba(255,225,161,.55)}
+  .chip-sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+  .alert{flex-direction:column;gap:4px}
+  .alert-head{display:flex;gap:10px;align-items:flex-start}
+  .alert details{margin-left:28px;font-size:13.5px;color:rgba(255,255,255,.88)}
+  .alert summary{cursor:pointer;color:#ffd1d1}
+  .alert details p{margin-top:6px;white-space:pre-line}
+
+  .acts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .act{border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13px;background:rgba(255,255,255,.06)}
+  .act[aria-pressed="true"]{background:var(--accent);color:#14110a;border-color:transparent;font-weight:600}
+  .strip{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;align-items:end;height:64px}
+  .strip i{display:block;border-radius:4px 4px 2px 2px;background:rgba(255,255,255,.12);min-height:4px;transition:height .6s cubic-bezier(.3,.7,.2,1)}
+  .strip i.ok{background:rgba(94,234,212,.55)}
+  .strip i.best{background:var(--good)}
+  .strip-labels{display:grid;grid-template-columns:repeat(24,1fr);font-size:10.5px;color:var(--ink-3);margin-top:4px}
+  .strip-labels span{grid-column:span 6}
+  .plan-best{font-family:var(--display);font-weight:500;font-size:20px;margin-top:12px}
+  .plan-why{font-size:13.5px;color:var(--ink-2);margin-top:2px}
+
+  .health{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:4px 0 14px}
+  .hg{border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.06);border-left:3px solid var(--hc)}
+  .hg b{display:block;font-size:13px;font-weight:600}
+  .hg span{font-size:12.5px;color:var(--ink-2)}
+  .best-air{font-size:13.5px;color:var(--ink-2);margin-bottom:14px}
+  .sub-h{font-size:13px;color:var(--ink-3);margin:2px 0 8px}
+
+  .rainbars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:120px;margin-bottom:6px}
+  .rb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11.5px;color:#a9c4ff}
+  .rb i{display:block;width:100%;max-width:38px;border-radius:8px 8px 3px 3px;background:linear-gradient(#8fb8ff,#4f7fd9);min-height:3px;margin-top:4px;transition:height .8s cubic-bezier(.3,.7,.2,1)}
+  .rb i.heavy{background:linear-gradient(#fda4af,#e11d48)}
+  .rlabels{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;font-size:12px;color:var(--ink-3);text-align:center}
+  .rain-sum{font-size:14px;margin-top:12px}
+  .flood{margin-top:10px;background:rgba(225,29,72,.22);border:1px solid rgba(253,164,175,.45);border-radius:14px;padding:10px 12px;font-size:14px}
+
+  .sunmoon{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:center}
+  .sunarc{width:100%;height:auto;display:block}
+  .sunarc text{font-family:var(--body);font-size:12px;fill:var(--ink-3)}
+  .sm-note{font-size:13px;color:var(--ink-2);margin-top:4px}
+  .moonbox{text-align:center}
+  .moonbox svg{width:84px;height:84px}
+  .moonbox b{display:block;font-weight:600;font-size:14px;margin-top:6px}
+  .moonbox span{display:block;font-size:12.5px;color:var(--ink-2)}
+  @media (max-width:560px){ .sunmoon{grid-template-columns:1fr} .hero-foot{flex-direction:column;align-items:flex-start} .actions{justify-content:flex-start} }
 </style>
 </head>
 <body>
@@ -226,8 +278,9 @@
     </div>
     <div class="tools">
       <button class="ghost" id="installBtn" hidden>Install app</button>
+      <button class="ghost" id="langBtn" lang="hi">हिंदी</button>
       <button class="ghost" id="unitsBtn" aria-label="Switch temperature units">°C</button>
-      <button class="ghost" id="geoBtn" aria-label="Use my location">📍<span class="geo-text"> My location</span></button>
+      <button class="ghost" id="geoBtn" aria-label="Use my location">📍<span class="geo-text" id="geoText"> My location</span></button>
     </div>
   </header>
 
@@ -259,30 +312,60 @@
   </section>
 
   <footer class="shadow-text">
-    Weather data by <a href="https://www.weatherapi.com/" title="Free Weather API" target="_blank" rel="noopener">WeatherAPI.com</a>. Free for everyone.
+    <span id="footText">Weather data by <a href="https://www.weatherapi.com/" target="_blank" rel="noopener">WeatherAPI.com</a>. Free for everyone.</span>
     <p class="credit">© 2026 Firstbeam Labs  ·  Built by Ravi Kant Bhagat.</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="/insights.js"></script>
 <script>
 const TOP = ['Mumbai','Delhi','Bengaluru','Hyderabad','Chennai','Kolkata','Pune','Ahmedabad','Bhopal','Udupi'];
+const TOP_HI = { Mumbai: 'मुंबई', Delhi: 'दिल्ली', Bengaluru: 'बेंगलुरु', Hyderabad: 'हैदराबाद', Chennai: 'चेन्नई', Kolkata: 'कोलकाता', Pune: 'पुणे', Ahmedabad: 'अहमदाबाद', Bhopal: 'भोपाल', Udupi: 'उडुपी' };
+const MOON_HI = { 'New Moon': 'अमावस्या', 'Waxing Crescent': 'शुक्ल पक्ष, बढ़ता चाँद', 'First Quarter': 'शुक्ल अष्टमी', 'Waxing Gibbous': 'शुक्ल पक्ष, लगभग पूरा', 'Full Moon': 'पूर्णिमा', 'Waning Gibbous': 'कृष्ण पक्ष, घटता चाँद', 'Last Quarter': 'कृष्ण अष्टमी', 'Waning Crescent': 'कृष्ण पक्ष, पतला चाँद' };
 const MAX_COMPARE = 4;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
+const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} }, del(k){ try { localStorage.removeItem(k); } catch {} } };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The Android app adds this bridge; on the web it is absent.
+const Android = window.WOAndroid || null;
 
-const state = { units: store.get('weatherOverview.units') || 'C', mode: 'one', city: null, data: null, compare: [], dayIndex: null, loadedAt: 0 };
+const state = {
+  units: store.get('weatherOverview.units') || 'C',
+  lang: store.get('weatherOverview.lang') || (/^hi/.test(navigator.language || '') ? 'hi' : 'en'),
+  act: store.get('weatherOverview.act') || 'walk',
+  mode: 'one', city: null, data: null, compare: [], dayIndex: null, loadedAt: 0,
+};
+let t = WO.translator(state.lang);
+const LOCALE = () => (state.lang === 'hi' ? 'hi-IN' : 'en-IN');
+const langQ = () => (state.lang === 'hi' ? '&lang=hi' : '');
 
 // ---------- formatting ----------
 const deg = (c) => c == null ? '—' : Math.round(state.units === 'F' ? c * 9 / 5 + 32 : c);
 const temp = (c) => c == null ? '—' : deg(c) + '°';
 const wind = (k) => k == null ? '—' : state.units === 'F' ? Math.round(k / 1.609) + ' mph' : Math.round(k) + ' km/h';
-const uvLabel = (u) => u < 3 ? 'Low' : u < 6 ? 'Moderate' : u < 8 ? 'High' : u < 11 ? 'Very high' : 'Extreme';
-const humLabel = (h) => h < 40 ? 'Dry air' : h <= 70 ? 'Comfortable' : 'Humid and sticky';
-const dayName = (iso, i) => i === 0 ? 'Today' : new Date(iso + 'T12:00:00').toLocaleDateString('en-IN', { weekday: 'short' });
-const hourLabel = (hhmm) => { const h = +hhmm.slice(0, 2); return h === 0 ? '12 am' : h < 12 ? h + ' am' : h === 12 ? '12 pm' : (h - 12) + ' pm'; };
+const uvLabel = (u) => t(u < 3 ? 'uv_low' : u < 6 ? 'uv_mod' : u < 8 ? 'uv_high' : u < 11 ? 'uv_vhigh' : 'uv_ext');
+const humLabel = (h) => t(h < 40 ? 'dry' : h <= 70 ? 'comfy' : 'sticky');
+const dayName = (iso, i) => i === 0 ? t('today') : new Date(iso + 'T12:00:00').toLocaleDateString(LOCALE(), { weekday: 'short' });
+const hourLabel = (hhmm) => WO.hourText(hhmm, state.lang);
+const dur = (min) => { const h = Math.floor(min / 60), m = min % 60; return state.lang === 'hi' ? (h ? `${h} घंटे ` : '') + `${m} मिनट` : (h ? `${h} h ` : '') + `${m} min`; };
+const cityName = (c) => (state.lang === 'hi' && TOP_HI[c]) || c;
+
+// ---------- saved cities (on this device only) ----------
+const saved = {
+  list() { try { return JSON.parse(store.get('weatherOverview.saved') || '[]'); } catch { return []; } },
+  has(q) { return this.list().some((s) => s.q === q); },
+  toggle(q, label) {
+    let l = this.list();
+    if (this.has(q)) { l = l.filter((s) => s.q !== q); toast(t('removedToast', { x: label })); }
+    else { l.push({ q, label }); l = l.slice(-8); toast(t('savedToast', { x: label })); }
+    store.set('weatherOverview.saved', JSON.stringify(l));
+  },
+};
+// Alerts and the Android widget follow the first saved city, else the city on screen.
+const homeCity = () => saved.list()[0] || (state.city ? { q: state.city, label: state.data?.location.name || state.city } : null);
+const alertsOn = () => (Android ? Android.alertsEnabled() : store.get('weatherOverview.alerts') === '1' && 'Notification' in window && Notification.permission === 'granted');
 
 // ---------- sky theme: time of day x weather ----------
 const STORM = [1087, 1273, 1276, 1279, 1282];
@@ -306,7 +389,6 @@ function periodOf(localTime, isDay) {
   if (h < 17) return 'afternoon';
   return 'evening';
 }
-const GREET = { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', night: 'Good evening' };
 const PALETTE = {
   morning: ['#ffb47e', '#d97a9a', '#3b2a5c'],
   afternoon: ['#5fb0ff', '#2f6fc4', '#12295a'],
@@ -385,7 +467,7 @@ function wxIcon(group, period, label) {
 
 // ---------- live local clock in the city's time zone ----------
 let clockTimer;
-function fmtLocal(tz, opts) { try { return new Intl.DateTimeFormat('en-IN', { timeZone: tz, ...opts }).format(new Date()); } catch { return ''; } }
+function fmtLocal(tz, opts) { try { return new Intl.DateTimeFormat(LOCALE(), { timeZone: tz, ...opts }).format(new Date()); } catch { return ''; } }
 const localClock = (tz) => fmtLocal(tz, { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase();
 const localDate = (tz) => fmtLocal(tz, { weekday: 'long', day: 'numeric', month: 'long' });
 function startClock(tz) {
@@ -396,29 +478,31 @@ function startClock(tz) {
 }
 
 // ---------- air quality ----------
-const AQI_BANDS = [
-  { max: 50, name: 'Good', color: '#4ade80', advice: 'Air is clean. A great time to be outside.' },
-  { max: 100, name: 'Moderate', color: '#facc15', advice: 'Acceptable for most people. If you are unusually sensitive, ease off long outdoor exertion.' },
-  { max: 150, name: 'Unhealthy for sensitive groups', color: '#fb923c', advice: 'Children, older adults and people with asthma should cut down long outdoor activity.' },
-  { max: 200, name: 'Unhealthy', color: '#f87171', advice: 'Everyone may feel the effects. Keep time outdoors short and consider a mask.' },
-  { max: 300, name: 'Very unhealthy', color: '#c084fc', advice: 'Health alert. Avoid outdoor activity, and wear an N95 mask if you go out.' },
-  { max: 500, name: 'Hazardous', color: '#fb7185', advice: 'Emergency conditions. Stay indoors with windows closed.' },
-];
-const aqiBand = (v) => AQI_BANDS.find((b) => v <= b.max) || AQI_BANDS.at(-1);
+const AQI_COLORS = ['#4ade80', '#facc15', '#fb923c', '#f87171', '#c084fc', '#fb7185'];
+const aqiName = (v) => t('aqi_' + WO.aqiIndex(v));
+const aqiColor = (v) => AQI_COLORS[WO.aqiIndex(v)];
 
-function aqiPanel(aqi) {
-  if (!aqi || aqi.value == null) return `<div class="panel"><h3>Air quality</h3><p class="aqi-src">There's no air quality reading for this place right now.</p></div>`;
-  const b = aqiBand(aqi.value), widths = [50, 50, 50, 50, 100, 200];
+function aqiPanel(aqi, hours) {
+  if (!aqi || aqi.value == null) return `<div class="panel"><h3>${t('aqiTitle')}</h3><p class="aqi-src">${t('aqiNone')}</p></div>`;
+  const i = WO.aqiIndex(aqi.value), color = AQI_COLORS[i], widths = [50, 50, 50, 50, 100, 200];
   const pol = (k, v) => `<div class="pol"><b>${v == null ? '—' : v}</b><span>${k} µg/m³</span></div>`;
-  return `<div class="panel">
-    <h3>Air quality <small>US AQI from PM2.5 and PM10</small></h3>
-    <div class="aqi-top"><div class="aqi-num" style="color:${b.color}">${aqi.value}</div><div class="aqi-cat" style="color:${b.color}">${esc(b.name)}</div></div>
-    <div class="scale" role="img" aria-label="AQI ${aqi.value} of 500, ${esc(b.name)}">
-      ${AQI_BANDS.map((x, i) => `<i style="width:${widths[i] / 5}%;background:${x.color}"></i>`).join('')}
-      <span class="marker" id="aqiMarker" style="--mc:${b.color}" data-left="${Math.min(100, aqi.value / 5)}%"></span>
+  const best = WO.bestAirHour(hours);
+  const groups = WO.healthGroups(aqi.value).map((g) => {
+    const c = { h_ok: '#4ade80', h_care: '#facc15', h_mask: '#fb923c', h_avoid: '#f87171' }[g.status];
+    return `<div class="hg" style="--hc:${c}"><b>${g.icon} ${t(g.key)}</b><span>${t(g.status)}</span></div>`;
+  }).join('');
+  return `<div class="panel" id="aqiPanel">
+    <h3>${t('aqiTitle')} <small>${t('aqiNote')}</small></h3>
+    <div class="aqi-top"><div class="aqi-num" style="color:${color}">${aqi.value}</div><div class="aqi-cat" style="color:${color}">${esc(aqiName(aqi.value))}</div></div>
+    <div class="scale" role="img" aria-label="AQI ${aqi.value} / 500, ${esc(aqiName(aqi.value))}">
+      ${AQI_COLORS.map((c, k) => `<i style="width:${widths[k] / 5}%;background:${c}"></i>`).join('')}
+      <span class="marker" id="aqiMarker" style="--mc:${color}" data-left="${Math.min(100, aqi.value / 5)}%"></span>
     </div>
-    <div class="ticks">${[0, 50, 100, 150, 200, 300, 500].map((t) => `<span style="left:${t / 5}%">${t}</span>`).join('')}</div>
-    <p class="advice">${esc(b.advice)}</p>
+    <div class="ticks">${[0, 50, 100, 150, 200, 300, 500].map((x) => `<span style="left:${x / 5}%">${x}</span>`).join('')}</div>
+    <p class="advice">${esc(t('adv_' + i))}</p>
+    <div class="sub-h">${t('healthTitle')}</div>
+    <div class="health">${groups}</div>
+    ${best ? `<p class="best-air">🌿 ${esc(t('bestAir', { t: hourLabel(best.time), v: best.aqiValue }))}</p>` : ''}
     <div class="pollutants">${pol('PM2.5', aqi.pm25)}${pol('PM10', aqi.pm10)}${pol('Ozone', aqi.o3)}${pol('NO₂', aqi.no2)}${pol('SO₂', aqi.so2)}${pol('CO', aqi.co)}</div>
   </div>`;
 }
@@ -429,8 +513,7 @@ function hourlyChart(hours) {
   const step = 58, w = step * hours.length, h = 176, top = 58, bottom = 112;
   const ts = hours.map((x) => deg(x.temp));
   const lo = Math.min(...ts), hi = Math.max(...ts), span = Math.max(1, hi - lo);
-  const pts = ts.map((t, i) => [i * step + step / 2, bottom - ((t - lo) / span) * (bottom - top)]);
-  // Smooth line through points (Catmull-Rom to Bezier).
+  const pts = ts.map((v, i) => [i * step + step / 2, bottom - ((v - lo) / span) * (bottom - top)]);
   let d = `M${pts[0][0]},${pts[0][1]}`;
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
@@ -444,12 +527,83 @@ function hourlyChart(hours) {
       <text class="t-label" x="${cx}" y="${cy - 10}" text-anchor="middle">${ts[i]}°</text>
       <circle cx="${cx}" cy="${cy}" r="${i === 0 ? 4.5 : 3}" class="${i === 0 ? 'now-mark' : ''}" fill="#fff"/>
       ${rain >= 10 ? `<rect x="${cx - 9}" y="${h - 30 - rh}" width="18" height="${rh}" rx="3" fill="rgba(143,184,255,.45)"/><text class="r-label" x="${cx}" y="${h - 34 - rh}" text-anchor="middle">${rain}%</text>` : ''}
-      <text class="h-label" x="${cx}" y="${h - 10}" text-anchor="middle">${i === 0 && x.isNow ? 'Now' : hourLabel(x.time)}</text>
+      <text class="h-label" x="${cx}" y="${h - 10}" text-anchor="middle">${i === 0 && x.isNow ? t('now') : hourLabel(x.time)}</text>
     </g>`;
   }).join('');
-  return `<div class="scroller"><svg class="hourly" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Hourly temperature and rain chance">
+  return `<div class="scroller"><svg class="hourly" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(t('next24'))}">
     <defs><linearGradient id="fillg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe1a1" stop-opacity=".35"/><stop offset="1" stop-color="#ffe1a1" stop-opacity="0"/></linearGradient></defs>
     <path d="${area}" fill="url(#fillg)"/><path d="${d}" fill="none" stroke="#ffe1a1" stroke-width="2.5" stroke-linecap="round"/>${cols}</svg></div>`;
+}
+
+// ---------- best time planner ----------
+function plannerPanel(hours) {
+  const { hours: sc, best } = WO.bestTimes(hours, state.act);
+  const bars = sc.map((h, i) => {
+    const inBest = best && (i === best.index || i === best.index + 1);
+    return `<i class="${inBest ? 'best' : h.allowed && h.score >= 45 ? 'ok' : ''}" style="height:0" data-h="${h.allowed ? Math.max(6, h.score) : 4}%" title="${esc(hourLabel(h.time))}"></i>`;
+  }).join('');
+  const labels = [0, 6, 12, 18].map((i) => `<span>${sc[i] ? esc(hourLabel(sc[i].time)) : ''}</span>`).join('');
+  return `<div class="panel" id="planner">
+    <h3>${t('planTitle')} <small>${t('planNote')}</small></h3>
+    <div class="acts" role="group" aria-label="${esc(t('planNote'))}">${WO.ACTIVITIES.map((a) => `<button class="act" data-act="${a}" aria-pressed="${state.act === a}">${t('act_' + a)}</button>`).join('')}</div>
+    <div class="strip" role="img" aria-label="${esc(best ? t('planBest', { a: hourLabel(best.start), b: hourLabel(best.end) }) : t('planNone'))}">${bars}</div>
+    <div class="strip-labels">${labels}</div>
+    ${best ? `<div class="plan-best">${esc(t('planBest', { a: hourLabel(best.start), b: hourLabel(best.end) }))}</div><div class="plan-why">${t('planWhy_' + state.act)}</div>`
+      : `<div class="plan-why" style="margin-top:12px">${t('planNone')}</div>`}
+  </div>`;
+}
+
+// ---------- rain outlook / monsoon watch ----------
+function rainPanel(d) {
+  const month = +String(d.location.localTime).slice(5, 7) - 1;
+  const o = WO.rainOutlook(d.forecast, d.location.country, month);
+  if (!o.show) return '';
+  const max = Math.max(10, ...o.days.map((x) => x.mm));
+  const bars = o.days.map((x) => `<div class="rb">${x.mm ? Math.round(x.mm) + ' mm' : ''}<i class="${x.mm >= 64.5 ? 'heavy' : ''}" style="height:0" data-h="${(x.mm / max) * 100}%"></i></div>`).join('');
+  const labels = o.days.map((x, i) => `<span>${esc(dayName(x.date, i))}</span>`).join('');
+  const hv = o.heavy;
+  return `<div class="panel" id="rain">
+    <h3>${o.monsoon || hv ? '🌧️ ' + t('monsoonTitle') : t('rainTitle')}</h3>
+    <div class="rainbars" role="img" aria-label="${esc(t('rainWeek', { mm: o.total, n: o.days.length, d: o.rainyDays }))}">${bars}</div>
+    <div class="rlabels">${labels}</div>
+    <p class="rain-sum">${o.total ? esc(t('rainWeek', { mm: o.total, n: o.days.length, d: o.rainyDays })) : esc(t('rainNoneWeek'))}</p>
+    ${hv ? `<div class="flood">⚠️ ${esc(t('floodHint', { lvl: t(hv.level), day: dayName(hv.date, o.days.indexOf(o.days.find((x) => x.date === hv.date))), mm: Math.round(hv.mm) }))}</div>` : ''}
+  </div>`;
+}
+
+// ---------- sun and moon ----------
+function moonSvg(illum, phase) {
+  const k = Math.max(0, Math.min(1, (illum ?? 50) / 100)), r = 36, cx = 42, cy = 42;
+  const waxing = /waxing|first/i.test(phase || '');
+  const rx = Math.abs(1 - 2 * k) * r;
+  const s1 = waxing ? 1 : 0, s2 = waxing ? (k < 0.5 ? 0 : 1) : (k < 0.5 ? 1 : 0);
+  const lit = k <= 0.01 ? '' : k >= 0.99 ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff4cf"/>`
+    : `<path d="M${cx},${cy - r} A${r},${r} 0 0 ${s1} ${cx},${cy + r} A${rx},${r} 0 0 ${s2} ${cx},${cy - r}Z" fill="#fff4cf"/>`;
+  return `<svg viewBox="0 0 84 84" role="img" aria-label="${esc(phase || '')}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(255,255,255,.12)"/>${lit}</svg>`;
+}
+function sunMoonPanel(d) {
+  const f = d.forecast[0] || {};
+  const s = WO.sunInfo(f.sunrise, f.sunset, d.location.localTime);
+  let arc = '';
+  if (s) {
+    const W = 300, H = 150, R = 120, cx = W / 2, base = 132;
+    const a = Math.PI * (1 - s.frac), sx = cx + R * Math.cos(a), sy = base - R * Math.sin(a);
+    arc = `<svg class="sunarc" viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="${esc(t('sunrise'))} ${esc(f.sunrise)}, ${esc(t('sunset'))} ${esc(f.sunset)}">
+      <path d="M${cx - R},${base} A${R},${R} 0 0 1 ${cx + R},${base}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-dasharray="4 6"/>
+      ${s.up ? `<path d="M${cx - R},${base} A${R},${R} 0 0 1 ${sx},${sy}" fill="none" stroke="#ffd36b" stroke-width="3" stroke-linecap="round"/>` : ''}
+      <line x1="12" y1="${base}" x2="${W - 12}" y2="${base}" stroke="rgba(255,255,255,.2)"/>
+      ${s.up ? `<circle cx="${sx}" cy="${sy}" r="11" fill="#ffd36b"/><circle cx="${sx}" cy="${sy}" r="20" fill="#ffd36b" opacity=".18"/>` : ''}
+      <text x="${cx - R}" y="${base + 18}" text-anchor="middle">${esc(f.sunrise)}</text>
+      <text x="${cx + R}" y="${base + 18}" text-anchor="middle">${esc(f.sunset)}</text>
+    </svg>
+    <div class="sm-note">${esc(t('daylight', { h: Math.floor(s.daylight / 60), m: s.daylight % 60 }))}. ${esc(t(s.up ? 'sunUp' : 'sunDown', { x: dur(s.until) }))}.</div>`;
+  }
+  const phase = f.moonPhase ? (state.lang === 'hi' ? MOON_HI[f.moonPhase] || f.moonPhase : f.moonPhase) : '';
+  return `<div class="panel" id="sunmoon"><h3>${t('sunTitle')}</h3><div class="sunmoon"><div>${arc}</div>
+    <div class="moonbox">${moonSvg(f.moonIllumination, f.moonPhase)}<b>${esc(phase)}</b>
+      ${f.moonIllumination != null ? `<span>${esc(t('moonLit', { p: f.moonIllumination }))}</span>` : ''}
+      ${f.moonrise ? `<span>${esc(t('moonrise', { x: f.moonrise }))}</span>` : ''}${f.moonset ? `<span>${esc(t('moonset', { x: f.moonset }))}</span>` : ''}
+    </div></div></div>`;
 }
 
 // ---------- shared bits ----------
@@ -462,9 +616,10 @@ async function api(path) {
 function status(el, msg, retry) {
   el.classList.toggle('error', !!retry);
   el.textContent = msg;
-  if (retry) { const b = document.createElement('button'); b.textContent = 'Try again'; b.onclick = retry; el.appendChild(b); }
+  if (retry) { const b = document.createElement('button'); b.textContent = t('tryAgain'); b.onclick = retry; el.appendChild(b); }
 }
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); }
+let toastTimer;
+function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200); }
 function setURL() {
   const p = new URLSearchParams();
   if (state.mode === 'compare' && state.compare.length) p.set('cities', state.compare.join('|'));
@@ -492,20 +647,31 @@ $('cityInput').addEventListener('input', () => {
 });
 const resolve = (text) => keyByLabel[text.trim()] || text.trim();
 
+// ---------- chips: saved cities, then popular ones ----------
+function renderChips() {
+  const list = saved.list();
+  const savedChips = list.map((s) => `<button class="chip saved-chip" data-city="${esc(s.q)}" data-label="${esc(s.label)}" aria-pressed="${s.q === state.city}">★ ${esc(s.label)}</button>`).join('');
+  const top = TOP.map((c) => `<button class="chip" data-city="${c}, India" data-label="${esc(cityName(c))}" aria-pressed="${state.city === c + ', India'}">${esc(cityName(c))}</button>`).join('');
+  $('chips').setAttribute('aria-label', list.length ? t('saved') + ', ' + t('popular') : t('popular'));
+  $('chips').innerHTML = savedChips + (list.length ? '<span class="chip-sep" aria-hidden="true"></span>' : '') + top;
+  document.querySelectorAll('#chips .chip').forEach((b) => b.onclick = () => { $('cityInput').value = b.dataset.label; loadCity(b.dataset.city, b.dataset.label); });
+}
+
 // ---------- one city ----------
 async function loadCity(q, label) {
   state.city = q;
   setURL();
   store.set('weatherOverview.lastCity', q);
-  document.querySelectorAll('#chips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.city === q)));
-  status($('status'), `Getting the weather for ${label || q}…`);
+  renderChips();
+  status($('status'), t('getting', { x: label || q }));
   if (!state.data) $('single').innerHTML = '<div class="ghost-block" style="height:260px"></div><div class="ghost-block" style="height:180px"></div>';
   try {
-    state.data = await api('/api/weather?q=' + encodeURIComponent(q));
+    state.data = await api('/api/weather?q=' + encodeURIComponent(q) + langQ());
     state.dayIndex = null;
     state.loadedAt = Date.now();
-    status($('status'), state.data.meta.stale ? 'Showing the last saved weather. The weather service is busy.' : '');
+    status($('status'), state.data.meta.stale ? t('stale') : '');
     renderSingle();
+    syncHome();
   } catch (e) {
     status($('status'), e.message, () => loadCity(q, label));
     if (!state.data) $('single').innerHTML = '';
@@ -522,100 +688,207 @@ const I = {
   eye: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   gauge: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-6"/></svg>',
   cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 18z"/></svg>',
-  rise: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 18h16M7 14a5 5 0 0 1 10 0M12 4v5M9 7l3-3 3 3"/></svg>',
   rain: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M7 14h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 14zM8 18l-1 3M12 18l-1 3M16 18l-1 3"/></svg>',
 };
+
+function alertBlock(a) {
+  const more = [a.desc, a.instruction].filter(Boolean).join('\n\n');
+  return `<div class="alert" role="alert"><div class="alert-head"><span aria-hidden="true">⚠️</span><div><strong>${esc(a.event || a.severity || t('alertTitle'))}</strong>: ${esc(a.headline)}${a.expires ? `. ${esc(t('until', { x: a.expires.slice(0, 16).replace('T', ' ') }))}.` : ''}</div></div>
+    ${more ? `<details><summary>${t('moreInfo')}</summary><p>${esc(more)}</p></details>` : ''}</div>`;
+}
 
 function renderSingle() {
   const d = state.data, c = d.current, today = d.forecast[0] || {};
   const { period, wx } = applySky(d.location.localTime, c.isDay, c.conditionCode, c.condition);
-  const alerts = d.alerts.map((a) => `<div class="alert" role="alert"><span aria-hidden="true">⚠️</span><div><strong>${esc(a.severity || 'Weather alert')}</strong>: ${esc(a.headline)}${a.expires ? `. Until ${esc(a.expires)}.` : ''}</div></div>`).join('');
   const next = d.next24h.map((h, i) => (i === 0 ? { ...h, isNow: true } : h));
   const lows = d.forecast.map((f) => deg(f.min)), highs = d.forecast.map((f) => deg(f.max));
   const wLo = Math.min(...lows), wHi = Math.max(...highs), wSpan = Math.max(1, wHi - wLo);
-  const sel = state.dayIndex;
+  const sel = state.dayIndex, isSaved = saved.has(state.city), on = alertsOn();
   const uvPct = Math.min(100, (c.uv / 11) * 100);
+  const tips = WO.tips(d, t, state.lang);
 
-  $('single').innerHTML = `${alerts}
-  <section class="hero shadow-text" aria-label="Current weather in ${esc(d.location.name)}">
+  $('single').innerHTML = `${d.alerts.map(alertBlock).join('')}
+  <section class="hero shadow-text" aria-label="${esc(d.location.name)}">
     <div class="hero-top">
       <div>
-        <div class="greet">${GREET[period]}</div>
+        <div class="greet">${t('greet_' + period)}</div>
         <h1 class="city">${esc(d.location.name)}</h1>
         <div class="region">${esc([d.location.region, d.location.country].filter(Boolean).join(', '))}</div>
       </div>
-      <div><div class="clock" id="clock">${esc(d.location.localTime.slice(11))}</div><div class="clock-date" id="clockDate">Local time</div></div>
+      <div><div class="clock" id="clock">${esc(d.location.localTime.slice(11))}</div><div class="clock-date" id="clockDate">${t('localTime')}</div></div>
     </div>
     <div class="hero-main">
       ${wxIcon(wx, period, c.condition)}
       <div>
         <div class="temp">${deg(c.temp)}<sup>°${state.units}</sup></div>
         <div class="cond">${esc(c.condition)}</div>
-        <div class="meta">Feels like ${temp(c.feelsLike)}. High ${temp(today.max)}, low ${temp(today.min)}.</div>
+        <div class="meta">${esc(t('feelsLine', { f: temp(c.feelsLike), h: temp(today.max), l: temp(today.min) }))}</div>
       </div>
     </div>
-    <div class="hero-foot"><span>Weather updated at ${esc((d.meta.updatedAt || '').slice(11))}</span><button class="ghost" id="shareBtn">Share this city</button></div>
+    <div class="tips">${tips.map((x) => `<div class="tip"><span aria-hidden="true">${x.icon}</span><span>${esc(x.text)}</span></div>`).join('')}</div>
+    <div class="hero-foot"><span>${esc(t('updatedAt', { t: (d.meta.updatedAt || '').slice(11) }))}</span>
+      <div class="actions">
+        <button class="ghost" id="saveBtn" aria-pressed="${isSaved}">${isSaved ? '★ ' + t('savedBtn') : '☆ ' + t('save')}</button>
+        <button class="ghost" id="alertBtn" aria-pressed="${on}">${on ? '🔔 ' + t('alertsOn') : '🔔 ' + t('alertsBtn')}</button>
+        <button class="ghost" id="shareBtn">↗ ${t('share')}</button>
+      </div>
+    </div>
   </section>
 
-  <div class="panel"><h3>Next 24 hours <small>Bars show the chance of rain</small></h3>${hourlyChart(next)}</div>
+  <div class="panel"><h3>${t('next24')} <small>${t('next24Note')}</small></h3>${hourlyChart(next)}</div>
 
-  ${aqiPanel(c.aqi)}
+  ${plannerPanel(d.next24h)}
+
+  ${aqiPanel(c.aqi, d.next24h)}
+
+  ${rainPanel(d)}
 
   <div class="panel">
-    <h3>${d.forecast.length}-day forecast <small>Tap a day for its hours</small></h3>
+    <h3>${esc(t('forecastTitle', { n: d.forecast.length }))} <small>${t('forecastNote')}</small></h3>
     <div class="week">${d.forecast.map((f, i) => {
       const l = ((deg(f.min) - wLo) / wSpan) * 100, r = ((deg(f.max) - wLo) / wSpan) * 100;
       return `<button class="row" data-i="${i}" aria-expanded="${sel === i}">
-        <span class="d">${dayName(f.date, i)}</span><img src="${esc(f.icon)}" alt="${esc(f.condition)}">
+        <span class="d">${esc(dayName(f.date, i))}</span><img src="${esc(f.icon)}" alt="${esc(f.condition)}">
         <span class="rc">${f.rainChance ? '💧' + f.rainChance + '%' : ''}</span>
         <span class="lo">${temp(f.min)}</span>
         <span class="track"><span class="range" style="left:${l}%;right:${100 - r}%"></span></span>
         <span class="hi">${temp(f.max)}</span>
-      </button>${sel === i ? `<div class="dayhours"><p class="aqi-src" style="margin:6px 0">${esc(f.condition)}. ${f.totalPrecipMm} mm of rain expected. Sunrise ${esc(f.sunrise)}, sunset ${esc(f.sunset)}.</p>${hourlyChart(f.hours)}</div>` : ''}`;
+      </button>${sel === i ? `<div class="dayhours"><p class="aqi-src" style="margin:6px 0">${esc(t('dayLine', { c: f.condition, mm: f.totalPrecipMm, r: f.sunrise, s: f.sunset }))}</p>${hourlyChart(f.hours)}</div>` : ''}`;
     }).join('')}</div>
   </div>
 
+  ${sunMoonPanel(d)}
+
   <div class="panel">
-    <h3>Details</h3>
+    <h3>${t('details')}</h3>
     <div class="details">
-      ${detail(I.drop, 'Humidity', c.humidity + '%', humLabel(c.humidity) + (c.dewPoint != null ? `. Dew point ${temp(c.dewPoint)}.` : ''), `<div class="meter"><i style="width:0;background:#8fb8ff" data-w="${c.humidity}%"></i></div>`)}
-      ${detail(I.wind, 'Wind', wind(c.windKph), `From the ${esc(c.windDir)}${c.gustKph - c.windKph >= 10 ? ', gusts ' + wind(c.gustKph) : ''}`, `<div class="compass" aria-hidden="true"><b>N</b><i data-r="${(c.windDegree ?? 0) + 180}"></i></div>`)}
-      ${detail(I.sun, 'UV index', c.uv, uvLabel(c.uv), `<div class="meter"><i style="width:0;background:linear-gradient(90deg,#4ade80,#facc15,#fb923c,#f87171,#c084fc)" data-w="${uvPct}%"></i></div>`)}
-      ${detail(I.rain, 'Rain', c.rainChance3h + '%', `Chance in the next 3 hours. ${today.totalPrecipMm ?? 0} mm today.`)}
-      ${detail(I.cloud, 'Cloud cover', c.cloud + '%', c.cloud > 80 ? 'Mostly covered' : c.cloud > 40 ? 'Some cloud' : 'Mostly clear')}
-      ${detail(I.eye, 'Visibility', c.visKm + ' km', c.visKm < 2 ? 'Poor' : c.visKm < 6 ? 'Reduced' : 'Clear view')}
-      ${detail(I.gauge, 'Pressure', c.pressureMb + ' hPa', c.pressureMb < 1005 ? 'Low' : c.pressureMb > 1020 ? 'High' : 'Normal')}
-      ${detail(I.rise, 'Sunrise', esc(today.sunrise || '—'), `Sunset ${esc(today.sunset || '—')}${today.moonPhase ? '. ' + esc(today.moonPhase) + ' moon.' : ''}`)}
+      ${detail(I.drop, t('humidity'), c.humidity + '%', esc(humLabel(c.humidity) + (c.dewPoint != null ? '. ' + t('dewPoint', { x: temp(c.dewPoint) }) : '')), `<div class="meter"><i style="width:0;background:#8fb8ff" data-w="${c.humidity}%"></i></div>`)}
+      ${detail(I.wind, t('wind'), wind(c.windKph), esc(t('fromDir', { d: c.windDir }) + (c.gustKph - c.windKph >= 10 ? t('gusts', { x: wind(c.gustKph) }) : '')), `<div class="compass" aria-hidden="true"><b>N</b><i data-r="${(c.windDegree ?? 0) + 180}"></i></div>`)}
+      ${detail(I.sun, t('uv'), c.uv, esc(uvLabel(c.uv)), `<div class="meter"><i style="width:0;background:linear-gradient(90deg,#4ade80,#facc15,#fb923c,#f87171,#c084fc)" data-w="${uvPct}%"></i></div>`)}
+      ${detail(I.rain, t('rain'), c.rainChance3h + '%', esc(t('rainNote', { mm: today.totalPrecipMm ?? 0 })))}
+      ${detail(I.cloud, t('cloud'), c.cloud + '%', t(c.cloud > 80 ? 'cloud_most' : c.cloud > 40 ? 'cloud_some' : 'cloud_clear'))}
+      ${detail(I.eye, t('visibility'), c.visKm + ' km', t(c.visKm < 2 ? 'vis_poor' : c.visKm < 6 ? 'vis_red' : 'vis_clear'))}
+      ${detail(I.gauge, t('pressure'), c.pressureMb + ' hPa', t(c.pressureMb < 1005 ? 'p_low' : c.pressureMb > 1020 ? 'p_high' : 'p_norm'))}
     </div>
   </div>`;
 
-  // Data-driven motion: meters, compass and AQI marker move to their values.
+  // Data-driven motion: meters, compass, AQI marker and bars move to their values.
   requestAnimationFrame(() => requestAnimationFrame(() => {
     document.querySelectorAll('.meter i').forEach((m) => { m.style.width = m.dataset.w; });
     document.querySelectorAll('.compass i').forEach((n) => { n.style.transform = `rotate(${n.dataset.r}deg)`; });
+    document.querySelectorAll('.strip i, .rb i').forEach((b) => { b.style.height = b.dataset.h; });
     const mk = $('aqiMarker'); if (mk) mk.style.left = mk.dataset.left;
   }));
-  document.querySelectorAll('.row').forEach((b) => b.onclick = () => {
-    const i = +b.dataset.i;
-    state.dayIndex = state.dayIndex === i ? null : i;
-    const y = window.scrollY;
-    renderSingle();
-    window.scrollTo(0, y);
-  });
-  $('shareBtn').onclick = share;
+  const keepScroll = (fn) => { const y = window.scrollY; fn(); renderSingle(); window.scrollTo(0, y); };
+  document.querySelectorAll('.row').forEach((b) => b.onclick = () => keepScroll(() => { const i = +b.dataset.i; state.dayIndex = state.dayIndex === i ? null : i; }));
+  document.querySelectorAll('.act').forEach((b) => b.onclick = () => keepScroll(() => { state.act = b.dataset.act; store.set('weatherOverview.act', state.act); }));
+  $('saveBtn').onclick = () => keepScroll(() => { saved.toggle(state.city, d.location.name); renderChips(); syncHome(); });
+  $('alertBtn').onclick = toggleAlerts;
+  $('shareBtn').onclick = shareCard;
   startClock(d.location.tz);
 }
 
-async function share() {
-  const url = location.href;
-  if (navigator.share) { try { await navigator.share({ title: 'Weather Overview', url }); return; } catch { return; } }
-  try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { toast(url); }
+// ---------- share: a picture card plus the link ----------
+const svgUrl = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" '));
+function loadImg(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; }); }
+async function makeCard() {
+  const d = state.data, c = d.current, today = d.forecast[0] || {};
+  const period = periodOf(d.location.localTime, c.isDay), wx = weatherGroup(c.conditionCode, c.condition);
+  const [a, b, z] = PALETTE[period];
+  const W = 1080, H = 1350, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, a); grad.addColorStop(0.5, b); grad.addColorStop(1, z);
+  g.fillStyle = grad; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, W, H);
+  const font = (w, s) => `${w} ${s}px "Bricolage Grotesque", "Noto Sans Devanagari", system-ui, sans-serif`;
+  g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
+  g.font = font(700, 40); g.fillText('☀ Weather Overview', 80, 120);
+  g.font = font(800, 104); g.fillText(d.location.name, 80, 290, W - 160);
+  g.font = font(500, 40); g.globalAlpha = 0.85;
+  g.fillText([d.location.region, d.location.country].filter(Boolean).join(', '), 80, 350, W - 160);
+  g.fillText(fmtLocal(d.location.tz, { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }), 80, 405, W - 160);
+  g.globalAlpha = 1;
+  try { const im = await loadImg(svgUrl(wxIcon(wx, period, c.condition))); g.drawImage(im, 600, 430, 400, 400); } catch { /* icon is decoration */ }
+  g.font = font(800, 300); g.fillText(deg(c.temp) + '°', 70, 760);
+  g.font = font(600, 52); g.fillText(c.condition, 80, 850, W - 160);
+  g.font = font(500, 40); g.globalAlpha = 0.85;
+  g.fillText(t('feelsLine', { f: temp(c.feelsLike), h: temp(today.max), l: temp(today.min) }), 80, 910, W - 160);
+  g.globalAlpha = 1;
+  if (c.aqi?.value != null) {
+    const label = `AQI ${c.aqi.value} · ${aqiName(c.aqi.value)}`;
+    g.font = font(600, 42);
+    const tw = Math.min(W - 160, g.measureText(label).width + 70);
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); if (g.roundRect) g.roundRect(80, 970, tw, 84, 42); else g.rect(80, 970, tw, 84); g.fill();
+    g.fillStyle = aqiColor(c.aqi.value); g.beginPath(); g.arc(122, 1012, 14, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fff'; g.fillText(label, 150, 1027, tw - 90);
+  }
+  const tip = WO.tips(d, t, state.lang)[0];
+  if (tip) { g.font = font(500, 40); g.fillText(tip.text, 80, 1140, W - 160); }
+  g.font = font(500, 34); g.globalAlpha = 0.75; g.fillText(location.host, 80, H - 80); g.globalAlpha = 1;
+  return cv;
+}
+async function shareCard() {
+  const url = location.origin + '/?city=' + encodeURIComponent(state.city);
+  const text = `${state.data.location.name}: ${deg(state.data.current.temp)}°${state.units}, ${state.data.current.condition}. ${url}`;
+  toast(t('shareMaking'));
+  let cv;
+  try { await document.fonts?.ready; cv = await makeCard(); } catch { cv = null; }
+  if (cv && Android?.shareImage) { Android.shareImage(cv.toDataURL('image/png').split(',')[1], text); return; }
+  if (cv) {
+    const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
+    const file = blob && new File([blob], 'weather-overview.png', { type: 'image/png' });
+    if (file && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    if (blob && !navigator.share) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'weather-overview.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+  }
+  if (Android?.shareText) return Android.shareText(text);
+  if (navigator.share) { try { await navigator.share({ title: 'Weather Overview', text, url }); } catch { /* cancelled */ } return; }
+  try { await navigator.clipboard.writeText(url); toast(t('linkCopied')); } catch { toast(url); }
+}
+
+// ---------- rain & AQI alerts ----------
+// Web: the service worker checks the home city on open and (where the browser allows) in the background.
+// Android: the app checks every hour on the phone. No accounts and nothing stored on our servers.
+async function swPost(msg) {
+  if (!('serviceWorker' in navigator)) return null;
+  try { const reg = await navigator.serviceWorker.ready; reg.active?.postMessage(msg); return reg; } catch { return null; }
+}
+function syncHome() {
+  const h = homeCity();
+  if (!h) return;
+  if (Android?.setHomeCity) Android.setHomeCity(h.q, h.label, state.lang);
+  else if (alertsOn()) swPost({ type: 'home', q: h.q, label: h.label, lang: state.lang });
+}
+async function toggleAlerts() {
+  const h = homeCity();
+  if (!h) return;
+  if (alertsOn()) {
+    if (Android) Android.disableAlerts();
+    else {
+      store.del('weatherOverview.alerts');
+      const reg = await swPost({ type: 'home', q: null });
+      try { await reg?.periodicSync?.unregister('wo-alerts'); } catch {}
+    }
+    return renderSingle();
+  }
+  if (Android) { Android.enableAlerts(h.q, h.label, state.lang); toast(t('alertsSet', { x: h.label })); return renderSingle(); }
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) return toast(t('alertsNo'));
+  let p = Notification.permission;
+  if (p === 'default') { toast(t('alertsAsk', { x: h.label })); p = await Notification.requestPermission(); }
+  if (p !== 'granted') return toast(t('alertsBlocked'));
+  store.set('weatherOverview.alerts', '1');
+  const reg = await swPost({ type: 'home', q: h.q, label: h.label, lang: state.lang });
+  try { if (reg?.periodicSync) await reg.periodicSync.register('wo-alerts', { minInterval: 60 * 60 * 1000 }); } catch { /* not supported: checks run on open */ }
+  swPost({ type: 'check' });
+  toast(t('alertsSet', { x: h.label }));
+  renderSingle();
 }
 
 // ---------- compare ----------
 function renderCompareChips() {
-  $('compareChips').innerHTML = state.compare.map((q, i) => `<button class="chip" data-i="${i}" aria-label="Remove ${esc(q)}">${esc(q)}<span class="x" aria-hidden="true">✕</span></button>`).join('')
-    || '<span class="shadow-text" style="font-size:14px">Add 2 to 4 cities above, for example Durgapur, Bhopal and Udupi.</span>';
+  $('compareChips').innerHTML = state.compare.map((q, i) => `<button class="chip" data-i="${i}" aria-label="${esc(t('remove', { x: q }))}">${esc(q)}<span class="x" aria-hidden="true">✕</span></button>`).join('')
+    || `<span class="shadow-text" style="font-size:14px">${t('addTwo')}</span>`;
   document.querySelectorAll('#compareChips .chip').forEach((b) => b.onclick = () => { state.compare.splice(+b.dataset.i, 1); loadCompare(); });
 }
 
@@ -624,9 +897,9 @@ async function loadCompare() {
   setURL();
   store.set('weatherOverview.compare', state.compare.join('|'));
   if (state.compare.length < 2) { $('compareOut').innerHTML = ''; status($('compareStatus'), ''); return; }
-  status($('compareStatus'), 'Comparing ' + state.compare.length + ' cities…');
+  status($('compareStatus'), t('comparing', { n: state.compare.length }));
   try {
-    const { cities } = await api('/api/compare?q=' + encodeURIComponent(state.compare.join('|')));
+    const { cities } = await api('/api/compare?q=' + encodeURIComponent(state.compare.join('|')) + langQ());
     state.loadedAt = Date.now();
     status($('compareStatus'), '');
     renderCompare(cities);
@@ -639,19 +912,18 @@ function renderCompare(cities) {
   const ok = cities.filter((c) => c.summary);
   if (ok[0]) applySky(ok[0].location.localTime, ok[0].summary.isDay, ok[0].summary.conditionCode, ok[0].summary.condition);
   const rows = [
-    ['Temperature', (s) => s.temp, null, temp],
-    ['Feels like', (s) => s.feelsLike, 'near24', temp],
-    ['Air quality', (s) => s.aqi, 'min', (v, s) => v == null ? 'No reading' : `${v}, ${s.aqiLabel}`],
-    ['Humidity', (s) => s.humidity, 'near50', (v) => v + '%'],
-    ['Rain in next 3 hours', (s) => s.rainChance3h, 'min', (v) => v + '%'],
-    ['Wind', (s) => s.windKph, 'min', wind],
-    ['UV index', (s) => s.uv, 'min', (v) => `${v}, ${uvLabel(v)}`],
-    ['Sunrise and sunset', () => null, null, (v, s) => `${s.sunrise || '—'} / ${s.sunset || '—'}`],
+    [t('r_temp'), (s) => s.temp, null, temp],
+    [t('r_feels'), (s) => s.feelsLike, 'near24', temp],
+    [t('r_aqi'), (s) => s.aqi, 'min', (v) => v == null ? t('noAqi') : `${v}, ${aqiName(v)}`],
+    [t('r_hum'), (s) => s.humidity, 'near50', (v) => v + '%'],
+    [t('r_rain3'), (s) => s.rainChance3h, 'min', (v) => v + '%'],
+    [t('r_wind'), (s) => s.windKph, 'min', wind],
+    [t('r_uv'), (s) => s.uv, 'min', (v) => `${v}, ${uvLabel(v)}`],
+    [t('r_sun'), () => null, null, (v, s) => `${s.sunrise || '—'} / ${s.sunset || '—'}`],
   ];
   const bestOf = (get, rule) => {
     const vals = ok.map((c) => get(c.summary)).filter((v) => v != null);
     if (!rule || vals.length < 2 || new Set(vals).size === 1) return null; // no winner when all equal
-    if (rule === 'max') return Math.max(...vals);
     if (rule === 'min') return Math.min(...vals);
     const target = rule === 'near24' ? 24 : 50;
     return vals.reduce((a, b) => Math.abs(b - target) < Math.abs(a - target) ? b : a);
@@ -661,26 +933,38 @@ function renderCompare(cities) {
   <div class="cgrid">${cities.map((c) => {
     if (!c.summary) return `<div class="ccard"><div class="name">${esc(c.query)}</div><div class="status error" style="margin-top:6px">${esc(c.error.message)}</div></div>`;
     const s = c.summary, per = periodOf(c.location.localTime, s.isDay), g = weatherGroup(s.conditionCode, s.condition);
-    return `<button class="ccard" data-q="${esc(c.query)}" aria-label="Open ${esc(c.location.name)}">
+    return `<button class="ccard" data-q="${esc(c.query)}" aria-label="${esc(t('open', { x: c.location.name }))}">
       ${wxIcon(g, per, s.condition)}
       <div class="name">${esc(c.location.name)}</div><div class="cl">${esc(c.location.region)}</div>
-      <div class="cl">${esc(localClock(c.location.tz) || c.location.localTime.slice(11))} local time</div>
+      <div class="cl">${esc(localClock(c.location.tz) || c.location.localTime.slice(11))} · ${t('localTime')}</div>
       <div class="ct">${temp(s.temp)}</div>
       <div class="cl">${esc(s.condition)}</div>
-      <div class="cl" style="color:${s.aqi != null ? aqiBand(s.aqi).color : 'inherit'}">${s.aqi != null ? `Air quality ${s.aqi}, ${esc(s.aqiLabel)}` : 'No air quality reading'}</div>
+      <div class="cl" style="color:${s.aqi != null ? aqiColor(s.aqi) : 'inherit'}">${esc(s.aqi != null ? t('aqiShort', { v: s.aqi, l: aqiName(s.aqi) }) : t('noAqiShort'))}</div>
     </button>`;
   }).join('')}</div>
-  ${ok.length >= 2 ? `<div class="panel"><h3>Side by side <small>Best value in each row is in green</small></h3><div class="tablewrap"><table>
-    <thead><tr><th scope="col"><span class="sr-only">Measure</span></th>${ok.map((c) => `<th scope="col">${esc(c.location.name)}</th>`).join('')}</tr></thead>
+  ${ok.length >= 2 ? `<div class="panel"><h3>${t('sideBySide')} <small>${t('bestGreen')}</small></h3><div class="tablewrap"><table>
+    <thead><tr><th scope="col"><span class="sr-only">—</span></th>${ok.map((c) => `<th scope="col">${esc(c.location.name)}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(([name, get, rule, fmt = (v) => v]) => {
       const best = bestOf(get, rule);
-      return `<tr><th scope="row">${name}</th>${ok.map((c) => { const v = get(c.summary); return `<td class="${best != null && v === best ? 'best' : ''}">${esc(fmt(v, c.summary))}</td>`; }).join('')}</tr>`;
+      return `<tr><th scope="row">${esc(name)}</th>${ok.map((c) => { const v = get(c.summary); return `<td class="${best != null && v === best ? 'best' : ''}">${esc(fmt(v, c.summary))}</td>`; }).join('')}</tr>`;
     }).join('')}</tbody></table></div></div>` : ''}`;
 
   document.querySelectorAll('.ccard[data-q]').forEach((b) => b.onclick = () => { setMode('one'); loadCity(b.dataset.q); });
 }
 
-// ---------- mode, units, location, refresh ----------
+// ---------- language, mode, units, location, refresh ----------
+function applyStatic() {
+  document.documentElement.lang = state.lang;
+  $('langBtn').textContent = t('langBtn');
+  $('installBtn').textContent = t('install');
+  $('unitsBtn').setAttribute('aria-label', t('units'));
+  $('geoBtn').setAttribute('aria-label', t('myLocation'));
+  $('geoText').textContent = ' ' + t('myLocation');
+  $('tabOne').textContent = t('tabOne');
+  $('tabCompare').textContent = t('tabCompare');
+  $('footText').innerHTML = esc(t('footer', { a: '\u0000' })).replace('\u0000', '<a href="https://www.weatherapi.com/" target="_blank" rel="noopener">WeatherAPI.com</a>');
+  setMode(state.mode);
+}
 function setMode(m) {
   state.mode = m;
   $('switch').dataset.mode = m;
@@ -688,13 +972,22 @@ function setMode(m) {
   $('tabCompare').setAttribute('aria-selected', String(m === 'compare'));
   $('viewOne').hidden = m !== 'one';
   $('viewCompare').hidden = m !== 'compare';
-  $('cityInput').placeholder = m === 'one' ? 'Search a city, e.g. Udupi' : 'Add a city, e.g. Durgapur, West Bengal';
-  $('searchLabel').textContent = m === 'one' ? 'Search a city, pin code or lat,lon' : 'Add a city to compare';
-  $('goBtn').textContent = m === 'one' ? 'Search' : 'Add city';
+  $('cityInput').placeholder = t(m === 'one' ? 'searchPh' : 'comparePh');
+  $('searchLabel').textContent = t(m === 'one' ? 'searchLabel' : 'compareLabel');
+  $('goBtn').textContent = t(m === 'one' ? 'search' : 'addCity');
   setURL();
 }
 function refresh() { if (state.mode === 'compare') loadCompare(); else if (state.city) loadCity(state.city); }
 
+$('langBtn').onclick = () => {
+  state.lang = state.lang === 'hi' ? 'en' : 'hi';
+  store.set('weatherOverview.lang', state.lang);
+  t = WO.translator(state.lang);
+  applyStatic();
+  renderChips();
+  if (state.mode === 'compare') renderCompareChips();
+  refresh(); // condition names come back in the new language
+};
 $('tabOne').onclick = () => { setMode('one'); skyKey = ''; if (state.data) renderSingle(); else if (state.city) loadCity(state.city); };
 $('tabCompare').onclick = () => { setMode('compare'); loadCompare(); };
 
@@ -707,11 +1000,11 @@ $('unitsBtn').onclick = () => {
 };
 
 $('geoBtn').onclick = () => {
-  if (!navigator.geolocation) return toast('Location is not available in this browser');
-  status($('status'), 'Finding your location…');
+  if (!navigator.geolocation) return toast(t('noGeo'));
+  status($('status'), t('findingLocation'));
   navigator.geolocation.getCurrentPosition(
-    (p) => { setMode('one'); loadCity(`${p.coords.latitude.toFixed(2)},${p.coords.longitude.toFixed(2)}`, 'your location'); },
-    () => { status($('status'), ''); toast('Location permission was denied. Search for a city instead.'); },
+    (p) => { setMode('one'); loadCity(`${p.coords.latitude.toFixed(2)},${p.coords.longitude.toFixed(2)}`, t('yourLocation')); },
+    () => { status($('status'), ''); toast(t('geoDenied')); },
     { timeout: 10000 }
   );
 };
@@ -721,15 +1014,11 @@ $('searchForm').onsubmit = (e) => {
   const v = $('cityInput').value.trim();
   if (!v) return;
   if (state.mode === 'one') { loadCity(resolve(v), v); return; }
-  if (state.compare.length >= MAX_COMPARE) return toast('You can compare up to 4 cities');
+  if (state.compare.length >= MAX_COMPARE) return toast(t('maxCompare'));
   state.compare.push(v.replace(/\|/g, ' ')); // "|" separates cities in the URL
   $('cityInput').value = '';
   loadCompare();
 };
-
-// Chips search the Indian city explicitly: a bare "Delhi" matches Delhi, Ontario, Canada.
-$('chips').innerHTML = TOP.map((c) => `<button class="chip" data-city="${c}, India" aria-pressed="false">${c}</button>`).join('');
-document.querySelectorAll('#chips .chip').forEach((b) => b.onclick = () => { $('cityInput').value = b.textContent; loadCity(b.dataset.city, b.textContent); });
 
 // Auto-refresh hourly, and on return to the tab if data is older than 30 min.
 setInterval(refresh, 60 * 60 * 1000);
@@ -744,17 +1033,19 @@ $('installBtn').onclick = async () => {
   const { outcome } = await installEvt.userChoice;
   installEvt = null;
   $('installBtn').hidden = true;
-  if (outcome === 'accepted') toast('Weather Overview is on your home screen');
+  if (outcome === 'accepted') toast(t('installed'));
 };
 window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
-window.addEventListener('offline', () => toast("You're offline. Showing saved weather."));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').then(() => { if (alertsOn()) { syncHome(); swPost({ type: 'check' }); } }).catch(() => {}));
+window.addEventListener('offline', () => toast(t('offline')));
 
 // ---------- start: URL → last city → Mumbai ----------
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(location.search); // read before setURL rewrites it
+applyStatic();
 if (params.get('cities')) {
   state.compare = params.get('cities').split('|').filter(Boolean).slice(0, MAX_COMPARE);
   state.city = store.get('weatherOverview.lastCity') || 'Mumbai, India';
+  renderChips();
   setMode('compare');
   loadCompare();
 } else {

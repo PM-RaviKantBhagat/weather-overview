@@ -43,3 +43,15 @@ npx vercel dev           # serves the site and /api on http://localhost:3000 (ne
 - Cache: 10 minutes per city (CDN + in-memory), stale copy served up to 6 h if WeatherAPI is down.
 - AQI can be missing for some smaller cities; the app shows "Not available".
 - If the WeatherAPI plan doesn't allow 7 days, the app falls back to a 3-day forecast automatically.
+
+## Features (v2, Dec 2026)
+- English and Hindi (toggle in the header; weather text comes from WeatherAPI in Hindi too)
+- Saved cities (on the device), weather alerts banner with what-to-do details
+- Today's tips: umbrella timing, mask on bad air, sunscreen, heat and cold
+- Best time planner: walk, commute, dry laundry, outdoor play
+- AQI health advice per group and the cleanest-air hour
+- Rain outlook / monsoon watch with IMD heavy-rain levels
+- Sun arc and moon phase
+- Share as an image card
+- Rain and AQI alerts: web via the service worker, Android via an hourly background check
+- Android app (`android/`): WebView shell, home-screen widget, notifications, native share. Build with `android/build.sh`; the signing key is never committed.

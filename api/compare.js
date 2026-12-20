@@ -6,7 +6,7 @@ export default async function handler(req, res) {
     const list = String(req.query.q || '').split('|').map((s) => s.trim()).filter(Boolean);
     if (list.length < 2 || list.length > 4) throw new AppError('INVALID_QUERY', 400, 'Add 2 to 4 cities to compare.');
     // One failing city must not fail the whole request.
-    const settled = await Promise.allSettled(list.map(getWeather));
+    const settled = await Promise.allSettled(list.map((q) => getWeather(q, req.query.lang)));
     const cities = settled.map((r, i) => {
       if (r.status === 'rejected') {
         const e = r.reason instanceof AppError ? r.reason : new AppError('INTERNAL', 500, 'Something went wrong.', true);

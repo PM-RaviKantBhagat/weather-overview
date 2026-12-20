@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalise, mapUpstreamError, validateQuery, getWeather, usAqi, aqiCategory } from '../lib/weather.js';
+import { normalise, mapUpstreamError, validateQuery, getWeather, usAqi, aqiCategory, summaryOf } from '../lib/weather.js';
 import compare from '../api/compare.js';
 import { forecastFixture } from './fixture.js';
 
@@ -105,4 +105,29 @@ test('US AQI matches EPA breakpoints', () => {
   assert.equal(usAqi(null, null), null);
   assert.equal(aqiCategory(157), 'Unhealthy');
   assert.equal(aqiCategory(0), 'Good');
+});
+
+test('summary view is compact and flags rain soon', async () => {
+  const raw = forecastFixture();
+  raw.forecast.forecastday[0].hour[15].chance_of_rain = 80; // 15:00, within 3 h of 14:06
+  const s = summaryOf(normalise(raw));
+  assert.equal(s.name, 'Mumbai');
+  assert.equal(s.aqi, 160);
+  assert.deepEqual(s.rainSoon, { time: '15:00', date: '2026-12-20', chance: 80 });
+  assert.equal(JSON.stringify(s).length < 600, true);
+  const dry = summaryOf(normalise(forecastFixture()));
+  assert.equal(dry.rainSoon, null);
+});
+
+test('hours carry AQI value, UV and rain amount; Hindi is passed through and cached apart', async () => {
+  const out = normalise(forecastFixture());
+  assert.equal(typeof out.next24h[0].uv, 'number');
+  assert.equal('aqiValue' in out.next24h[0], true);
+  process.env.WEATHERAPI_KEY = 'test-key';
+  const langs = [];
+  global.fetch = async (url) => { langs.push(new URL(url).searchParams.get('lang')); return { ok: true, status: 200, json: async () => forecastFixture() }; };
+  await getWeather('Langtown', 'hi');
+  await getWeather('Langtown', 'en');
+  await getWeather('Langtown', 'fr'); // unknown -> English, served from the English cache
+  assert.deepEqual(langs, ['hi', null]);
 });
