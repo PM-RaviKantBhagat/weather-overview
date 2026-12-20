@@ -350,6 +350,7 @@ const humLabel = (h) => t(h < 40 ? 'dry' : h <= 70 ? 'comfy' : 'sticky');
 const dayName = (iso, i) => i === 0 ? t('today') : new Date(iso + 'T12:00:00').toLocaleDateString(LOCALE(), { weekday: 'short' });
 const hourLabel = (hhmm) => WO.hourText(hhmm, state.lang);
 const dur = (min) => { const h = Math.floor(min / 60), m = min % 60; return state.lang === 'hi' ? (h ? `${h} घंटे ` : '') + `${m} मिनट` : (h ? `${h} h ` : '') + `${m} min`; };
+const dot = () => (state.lang === 'hi' ? '। ' : '. ');
 const cityName = (c) => (state.lang === 'hi' && TOP_HI[c]) || c;
 
 // ---------- saved cities (on this device only) ----------
@@ -374,12 +375,12 @@ const RAIN = [1063, 1150, 1153, 1180, 1183, 1186, 1189, 1192, 1195, 1198, 1201, 
 const FOG = [1030, 1135, 1147];
 function weatherGroup(code, text = '') {
   const t = String(text).toLowerCase();
-  if (STORM.includes(code) || /thunder/.test(t)) return 'storm';
-  if (SNOW.includes(code) || /snow|sleet|blizzard|ice/.test(t)) return 'snow';
-  if (RAIN.includes(code) || /rain|drizzle|shower/.test(t)) return 'rain';
-  if (FOG.includes(code) || /fog|mist|haze|smoke/.test(t)) return 'fog';
-  if (code === 1003 || /partly/.test(t)) return 'partly';
-  if ([1006, 1009].includes(code) || /cloud|overcast/.test(t)) return 'cloudy';
+  if (STORM.includes(code) || /thunder|गरज|तूफ़ान|तूफान/.test(t)) return 'storm';
+  if (SNOW.includes(code) || /snow|sleet|blizzard|ice|बर्फ|हिम|ओले/.test(t)) return 'snow';
+  if (RAIN.includes(code) || /rain|drizzle|shower|बारिश|वर्षा|बौछार|बूंदा|बूँदा/.test(t)) return 'rain';
+  if (FOG.includes(code) || /fog|mist|haze|smoke|धुंध|कोहरा|धुआँ|धुएँ/.test(t)) return 'fog';
+  if (code === 1003 || /partly|आंशिक/.test(t)) return 'partly';
+  if ([1006, 1009].includes(code) || /cloud|overcast|बादल|घटा/.test(t)) return 'cloudy';
   return 'clear';
 }
 function periodOf(localTime, isDay) {
@@ -596,7 +597,7 @@ function sunMoonPanel(d) {
       <text x="${cx - R}" y="${base + 18}" text-anchor="middle">${esc(f.sunrise)}</text>
       <text x="${cx + R}" y="${base + 18}" text-anchor="middle">${esc(f.sunset)}</text>
     </svg>
-    <div class="sm-note">${esc(t('daylight', { h: Math.floor(s.daylight / 60), m: s.daylight % 60 }))}. ${esc(t(s.up ? 'sunUp' : 'sunDown', { x: dur(s.until) }))}.</div>`;
+    <div class="sm-note">${esc(t('daylight', { h: Math.floor(s.daylight / 60), m: s.daylight % 60 }) + dot() + t(s.up ? 'sunUp' : 'sunDown', { x: dur(s.until) }) + dot().trim())}</div>`;
   }
   const phase = f.moonPhase ? (state.lang === 'hi' ? MOON_HI[f.moonPhase] || f.moonPhase : f.moonPhase) : '';
   return `<div class="panel" id="sunmoon"><h3>${t('sunTitle')}</h3><div class="sunmoon"><div>${arc}</div>
@@ -762,7 +763,7 @@ function renderSingle() {
   <div class="panel">
     <h3>${t('details')}</h3>
     <div class="details">
-      ${detail(I.drop, t('humidity'), c.humidity + '%', esc(humLabel(c.humidity) + (c.dewPoint != null ? '. ' + t('dewPoint', { x: temp(c.dewPoint) }) : '')), `<div class="meter"><i style="width:0;background:#8fb8ff" data-w="${c.humidity}%"></i></div>`)}
+      ${detail(I.drop, t('humidity'), c.humidity + '%', esc(humLabel(c.humidity) + (c.dewPoint != null ? dot() + t('dewPoint', { x: temp(c.dewPoint) }) : '')), `<div class="meter"><i style="width:0;background:#8fb8ff" data-w="${c.humidity}%"></i></div>`)}
       ${detail(I.wind, t('wind'), wind(c.windKph), esc(t('fromDir', { d: c.windDir }) + (c.gustKph - c.windKph >= 10 ? t('gusts', { x: wind(c.gustKph) }) : '')), `<div class="compass" aria-hidden="true"><b>N</b><i data-r="${(c.windDegree ?? 0) + 180}"></i></div>`)}
       ${detail(I.sun, t('uv'), c.uv, esc(uvLabel(c.uv)), `<div class="meter"><i style="width:0;background:linear-gradient(90deg,#4ade80,#facc15,#fb923c,#f87171,#c084fc)" data-w="${uvPct}%"></i></div>`)}
       ${detail(I.rain, t('rain'), c.rainChance3h + '%', esc(t('rainNote', { mm: today.totalPrecipMm ?? 0 })))}
