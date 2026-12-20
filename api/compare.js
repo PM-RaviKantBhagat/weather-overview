@@ -1,7 +1,8 @@
-import { getWeather, sendError, AppError } from '../lib/weather.js';
+import { getWeather, sendError, AppError, checkRateLimit } from '../lib/weather.js';
 
 export default async function handler(req, res) {
   try {
+    checkRateLimit(req);
     const list = String(req.query.q || '').split('|').map((s) => s.trim()).filter(Boolean);
     if (list.length < 2 || list.length > 4) throw new AppError('INVALID_QUERY', 400, 'Add 2 to 4 cities to compare.');
     // One failing city must not fail the whole request.
