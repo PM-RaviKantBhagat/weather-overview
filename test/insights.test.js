@@ -56,3 +56,9 @@ test('sun position and health groups', () => {
   assert.equal(WO.healthGroups(170).find((g) => g.key === 'g_asthma').status, 'h_avoid');
   assert.equal(WO.healthGroups(30).every((g) => g.status === 'h_ok'), true);
 });
+
+test('page has exactly one style block and the colour variables are inside it', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.equal(html.match(/<style>/g).length, 1);
+  assert.match(html, /<style>\s*:root\{/);
+});

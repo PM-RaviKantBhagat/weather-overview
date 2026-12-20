@@ -20,7 +20,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-<style>
   :root{
     --glass:rgba(10,14,28,.42); --glass-strong:rgba(10,14,28,.6); --line:rgba(255,255,255,.14); --line-soft:rgba(255,255,255,.08);
     --ink:#ffffff; --ink-2:rgba(255,255,255,.78); --ink-3:rgba(255,255,255,.58);
@@ -210,8 +209,11 @@
   .wx .glow{animation:glow 4s ease-in-out infinite}
   @keyframes glow{50%{opacity:.55}}
 
+  .brand{white-space:nowrap}
   @media (max-width:560px){
     .geo-text{display:none}
+    .brand{font-size:17px;gap:7px}.brand svg{width:26px;height:26px}
+    .tools{gap:6px}.tools .ghost{padding:7px 11px}
     .row{grid-template-columns:62px 30px 40px 32px 1fr 32px;gap:7px;padding:9px 4px}
     .hero-main{margin-top:10px}
   }
