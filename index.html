@@ -730,8 +730,9 @@ $('searchForm').onsubmit = (e) => {
   loadCompare();
 };
 
-$('chips').innerHTML = TOP.map((c) => `<button class="chip" data-city="${c}" aria-pressed="false">${c}</button>`).join('');
-document.querySelectorAll('#chips .chip').forEach((b) => b.onclick = () => { $('cityInput').value = b.dataset.city; loadCity(b.dataset.city); });
+// Chips search the Indian city explicitly: a bare "Delhi" matches Delhi, Ontario, Canada.
+$('chips').innerHTML = TOP.map((c) => `<button class="chip" data-city="${c}, India" aria-pressed="false">${c}</button>`).join('');
+document.querySelectorAll('#chips .chip').forEach((b) => b.onclick = () => { $('cityInput').value = b.textContent; loadCity(b.dataset.city, b.textContent); });
 
 // Auto-refresh hourly, and on return to the tab if data is older than 30 min.
 setInterval(refresh, 60 * 60 * 1000);
@@ -756,12 +757,12 @@ window.addEventListener('offline', () => toast("You're offline. Showing saved we
 const params = new URLSearchParams(location.search);
 if (params.get('cities')) {
   state.compare = params.get('cities').split('|').filter(Boolean).slice(0, MAX_COMPARE);
-  state.city = store.get('weatherOverview.lastCity') || 'Mumbai';
+  state.city = store.get('weatherOverview.lastCity') || 'Mumbai, India';
   setMode('compare');
   loadCompare();
 } else {
   state.compare = (store.get('weatherOverview.compare') || '').split('|').filter(Boolean);
-  loadCity(params.get('city') || store.get('weatherOverview.lastCity') || 'Mumbai');
+  loadCity(params.get('city') || store.get('weatherOverview.lastCity') || 'Mumbai, India');
 }
 </script>
 </body>
