@@ -447,6 +447,8 @@ const ICON_GROUP = { 113: 'clear', 116: 'partly', 119: 'cloudy', 122: 'cloudy', 
 function weatherGroup(code, text = '', icon = '') {
   const n = +((String(icon).match(/(\d+)\.png/) || [])[1]);
   if (ICON_GROUP[n]) return ICON_GROUP[n];
+  // WeatherAPI's newer air conditions (smoke, haze, smog, dust) share codes 1030-1040 and icons 143-160.
+  if ((code >= 1030 && code <= 1040) || (n >= 143 && n <= 160)) return 'fog';
   const t = String(text).toLowerCase();
   if (STORM.includes(code) || /thunder|गरज|तूफ़ान|तूफान/.test(t)) return 'storm';
   if (SNOW.includes(code) || /snow|sleet|blizzard|ice|बर्फ|हिम|ओले/.test(t)) return 'snow';
