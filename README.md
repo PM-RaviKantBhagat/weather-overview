@@ -1,4 +1,4 @@
-# Weather Overview
+# Nimbo
 
 Know the weather before you step out. Free for everyone.
 

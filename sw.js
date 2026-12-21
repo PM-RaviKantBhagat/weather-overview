@@ -1,7 +1,7 @@
-// Weather Overview service worker: app shell works offline; weather is network-first with the last copy as fallback.
+// Nimbo service worker: app shell works offline; weather is network-first with the last copy as fallback.
 // It also runs rain and AQI alerts for the home city (on open, and in the background where the browser allows).
 importScripts('/insights.js');
-const VERSION = 'wo-v4';
+const VERSION = 'wo-v5';
 const META = 'wo-meta';
 const SHELL = ['/', '/index.html', '/insights.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
@@ -73,7 +73,7 @@ async function checkAlerts() {
   const keys = Object.keys(sent);
   if (keys.length > 40) keys.slice(0, keys.length - 40).forEach((k) => delete sent[k]);
   await writeMeta('sent', sent);
-  for (const n of out) await self.registration.showNotification('Weather Overview', { body: n.body, tag: n.tag, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { q: home.q } });
+  for (const n of out) await self.registration.showNotification('Nimbo', { body: n.body, tag: n.tag, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { q: home.q } });
 }
 
 self.addEventListener('message', (e) => {

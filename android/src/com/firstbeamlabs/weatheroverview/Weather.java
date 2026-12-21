@@ -159,7 +159,7 @@ final class Weather {
         }
         PendingIntent open = PendingIntent.getActivity(c, id, new Intent(c, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         nm.notify(id, b.setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle("Weather Overview")
+                .setContentTitle("Nimbo")
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
                 .setContentIntent(open)

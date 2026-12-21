@@ -1,4 +1,4 @@
-// Weather Overview: words and decision rules (tips, best times, rain outlook, health advice).
+// Nimbo: words and decision rules (tips, best times, rain outlook, health advice).
 // Plain script: the page reads it as window.WO; tests load it in a sandbox.
 (function (root) {
   const STR = {
@@ -61,7 +61,7 @@
       remove: 'Remove {x}', open: 'Open {x}', sideBySide: 'Side by side', bestGreen: 'Best value in each row is in green',
       r_temp: 'Temperature', r_feels: 'Feels like', r_aqi: 'Air quality', r_hum: 'Humidity', r_rain3: 'Rain in next 3 hours', r_wind: 'Wind', r_uv: 'UV index', r_sun: 'Sunrise and sunset',
       noAqi: 'No reading', aqiShort: 'Air quality {v}, {l}', noAqiShort: 'No air quality reading',
-      offline: "You're offline. Showing saved weather.", installed: 'Weather Overview is on your home screen',
+      offline: "You're offline. Showing saved weather.", installed: 'Nimbo is on your home screen',
       footer: 'Weather data by {a}. Free for everyone.',
       iosInstall: 'Install on your iPhone: tap Share, then “Add to Home Screen”.', dismiss: 'Close',
       dur_hm: '{h} h {m} min', dur_m: '{m} min',
@@ -127,7 +127,7 @@
       remove: '{x} हटाएँ', open: '{x} खोलें', sideBySide: 'साथ-साथ', bestGreen: 'हर पंक्ति में सबसे अच्छा हरे रंग में है',
       r_temp: 'तापमान', r_feels: 'महसूस', r_aqi: 'हवा की गुणवत्ता', r_hum: 'नमी', r_rain3: 'अगले 3 घंटों में बारिश', r_wind: 'हवा', r_uv: 'UV इंडेक्स', r_sun: 'सूर्योदय और सूर्यास्त',
       noAqi: 'जानकारी नहीं', aqiShort: 'हवा की गुणवत्ता {v}, {l}', noAqiShort: 'हवा की गुणवत्ता की जानकारी नहीं',
-      offline: 'आप ऑफ़लाइन हैं। सहेजा गया मौसम दिखा रहे हैं।', installed: 'Weather Overview आपकी होम स्क्रीन पर है',
+      offline: 'आप ऑफ़लाइन हैं। सहेजा गया मौसम दिखा रहे हैं।', installed: 'Nimbo आपकी होम स्क्रीन पर है',
       footer: 'मौसम डेटा {a} से। सबके लिए मुफ़्त।',
       iosInstall: 'iPhone पर इंस्टॉल करें: शेयर बटन दबाएँ, फिर “होम स्क्रीन पर जोड़ें” चुनें।', dismiss: 'बंद करें',
       dur_hm: '{h} घंटे {m} मिनट', dur_m: '{m} मिनट',

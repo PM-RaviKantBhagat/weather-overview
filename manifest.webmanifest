@@ -1,6 +1,6 @@
 {
-  "name": "Weather Overview",
-  "short_name": "Weather",
+  "name": "Nimbo",
+  "short_name": "Nimbo",
   "description": "Live weather on a sky that matches it, with Air Quality Index, 7-day hourly forecast and city compare.",
   "id": "/",
   "start_url": "/?source=app",

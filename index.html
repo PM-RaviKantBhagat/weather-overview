@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Weather Overview</title>
+<title>Nimbo</title>
 <meta name="description" content="Live weather, Air Quality Index, rain alerts, 7-day forecast, best time planner and city compare. In English and Hindi.">
-<meta property="og:title" content="Weather Overview">
+<meta property="og:title" content="Nimbo">
 <meta property="og:description" content="Live weather, Air Quality Index, 7-day hourly forecast and city compare.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0e1433">
@@ -15,7 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Weather">
+<meta name="apple-mobile-web-app-title" content="Nimbo">
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -321,7 +321,7 @@
   <header>
     <div class="brand shadow-text">
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="26" cy="26" r="12" fill="#ffd36b"/><path d="M20 48h26a10 10 0 0 0 0-20 14 14 0 0 0-26 3 9 9 0 0 0 0 17z" fill="#fff" opacity=".95"/></svg>
-      Weather Overview
+      Nimbo
     </div>
     <div class="tools">
       <button class="ghost" id="installBtn" hidden>Install app</button>
@@ -938,7 +938,7 @@ async function makeCard() {
   g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, W, H);
   const font = (w, s) => `${w} ${s}px "Bricolage Grotesque", "Noto Sans Devanagari", system-ui, sans-serif`;
   g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
-  g.font = font(700, 40); g.fillText('☀ Weather Overview', 80, 120);
+  g.font = font(700, 40); g.fillText('☀ Nimbo', 80, 120);
   g.font = font(800, 104); g.fillText(d.location.name, 80, 290, W - 160);
   g.font = font(500, 40); g.globalAlpha = 0.85;
   g.fillText([d.location.region, d.location.country].filter(Boolean).join(', '), 80, 350, W - 160);
@@ -977,7 +977,7 @@ async function shareCard() {
     if (blob && !navigator.share) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'weather-overview.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
   }
   if (Android?.shareText) return Android.shareText(text);
-  if (navigator.share) { try { await navigator.share({ title: 'Weather Overview', text, url }); } catch { /* cancelled */ } return; }
+  if (navigator.share) { try { await navigator.share({ title: 'Nimbo', text, url }); } catch { /* cancelled */ } return; }
   try { await navigator.clipboard.writeText(url); toast(t('linkCopied')); } catch { toast(url); }
 }
 
