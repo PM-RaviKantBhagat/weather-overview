@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Weather Overview</title>
 <meta name="description" content="Live weather, Air Quality Index, rain alerts, 7-day forecast, best time planner and city compare. In English and Hindi.">
 <meta property="og:title" content="Weather Overview">
@@ -15,6 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Weather">
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +29,7 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{background:#070a17}
-  body{color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;min-height:100vh;padding:20px 16px 64px;-webkit-font-smoothing:antialiased}
+  body{color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;min-height:100vh;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));-webkit-font-smoothing:antialiased}
   button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
   :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -189,7 +190,7 @@
   footer{margin-top:24px;color:var(--ink-3);font-size:12.5px;text-align:center}
   footer a{color:var(--ink-2)}
   .credit{margin-top:6px;white-space:pre-wrap}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);background:rgba(15,18,30,.92);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:3}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:rgba(15,18,30,.92);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:3}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   .ghost-block{background:var(--glass);border-radius:26px;margin-bottom:14px;animation:breathe 1.4s ease-in-out infinite}
   @keyframes breathe{50%{opacity:.5}}
@@ -210,6 +211,10 @@
   @keyframes glow{50%{opacity:.55}}
 
   .brand{white-space:nowrap}
+  .ios-tip{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;display:flex;gap:12px;align-items:center;max-width:520px;margin:0 auto;background:rgba(15,18,38,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:18px;padding:12px 14px;font-size:14px;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+  .ios-tip img{width:40px;height:40px;border-radius:10px;flex:none}
+  .ios-tip p{flex:1;margin:0}
+  .ios-tip button{flex:none;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.12);font-size:15px}
   .lang-select{appearance:none;-webkit-appearance:none;max-width:9.5em;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,rgba(255,255,255,.8) 50%),linear-gradient(135deg,rgba(255,255,255,.8) 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat;font:inherit;font-size:13px;cursor:pointer}
   .lang-select option{color:#14110a;background:#fff}
   @media (max-width:560px){
@@ -221,7 +226,7 @@
   @media (max-width:400px){
     .brand{font-size:15px;gap:6px}.brand svg{width:22px;height:22px}
     header{gap:8px}
-    .lang-select{max-width:5.6em;font-size:12px}
+    .lang-select{max-width:6.6em;font-size:12px;padding:7px 20px 7px 9px;background-position:calc(100% - 12px) 52%,calc(100% - 7px) 52%}
     .row{grid-template-columns:62px 30px 40px 32px 1fr 32px;gap:7px;padding:9px 4px}
     .hero-main{margin-top:10px}
   }
@@ -328,6 +333,11 @@
   </footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="ios-tip" id="iosTip" role="dialog" aria-labelledby="iosTipText" hidden>
+  <img src="/icons/apple-touch-icon.png" alt="">
+  <p id="iosTipText">Install on your iPhone: tap Share, then “Add to Home Screen”.</p>
+  <button id="iosTipClose" aria-label="Close">✕</button>
+</div>
 
 <script src="/insights.js"></script>
 <script>
@@ -1073,6 +1083,17 @@ $('installBtn').onclick = async () => {
   if (outcome === 'accepted') toast(t('installed'));
 };
 window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
+
+// iPhone and iPad have no install prompt, so tell visitors how to add the app (once, until closed).
+function iosTip() {
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if (!ios || installed || Android || store.get('weatherOverview.iosTip') === 'closed') return;
+  $('iosTipText').textContent = t('iosInstall');
+  $('iosTipClose').setAttribute('aria-label', t('dismiss'));
+  setTimeout(() => { $('iosTip').hidden = false; }, 4000);
+  $('iosTipClose').onclick = () => { $('iosTip').hidden = true; store.set('weatherOverview.iosTip', 'closed'); };
+}
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').then(() => { if (alertsOn()) { syncHome(); swPost({ type: 'check' }); } }).catch(() => {}));
 window.addEventListener('offline', () => toast(t('offline')));
 
@@ -1082,6 +1103,7 @@ const params = new URLSearchParams(location.search); // read before setURL rewri
 if (!(await WO.load(state.lang))) state.lang = 'en';
 t = WO.translator(state.lang);
 applyStatic();
+iosTip();
 if (params.get('cities')) {
   state.compare = params.get('cities').split('|').filter(Boolean).slice(0, MAX_COMPARE);
   state.city = store.get('weatherOverview.lastCity') || 'Mumbai, India';
