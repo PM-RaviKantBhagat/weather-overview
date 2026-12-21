@@ -1,7 +1,7 @@
 // Nimbo service worker: app shell works offline; weather is network-first with the last copy as fallback.
 // It also runs rain and AQI alerts for the home city (on open, and in the background where the browser allows).
 importScripts('/insights.js');
-const VERSION = 'wo-v5';
+const VERSION = 'wo-v6';
 const META = 'wo-meta';
 const SHELL = ['/', '/index.html', '/insights.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 

@@ -6,6 +6,8 @@
 <title>Nimbo</title>
 <meta name="description" content="Live weather, Air Quality Index, rain alerts, 7-day forecast, best time planner and city compare. In English and Hindi.">
 <meta property="og:title" content="Nimbo">
+<meta property="og:image" content="https://weather-overview-fawn.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:description" content="Live weather, Air Quality Index, 7-day hourly forecast and city compare.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0e1433">
@@ -16,7 +18,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nimbo">
-<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -70,8 +73,8 @@
   .wrap{position:relative;z-index:1;max-width:780px;margin:0 auto}
   .shadow-text{text-shadow:0 1px 2px rgba(0,0,0,.3),0 4px 24px rgba(0,0,0,.35)}
   header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
-  .brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.01em}
-  .brand svg{width:30px;height:30px}
+  .brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:-.02em}
+  .brand .mark{width:39px;height:26px}
   .tools{display:flex;gap:8px}
   .ghost{background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--ink-2);transition:background .2s,color .2s}
   .ghost:hover{background:var(--glass-strong);color:var(--ink)}
@@ -251,12 +254,12 @@
   .lang-select option{color:#14110a;background:#fff}
   @media (max-width:560px){
     .geo-text{display:none}
-    .brand{font-size:17px;gap:7px}.brand svg{width:26px;height:26px}
+    .brand{font-size:17px;gap:7px}.brand .mark{width:33px;height:22px}
     .tools{gap:6px}.tools .ghost{padding:7px 11px}
     .lang-select{max-width:6.5em;padding-right:22px}
   }
   @media (max-width:400px){
-    .brand{font-size:15px;gap:6px}.brand svg{width:22px;height:22px}
+    .brand{font-size:15px;gap:6px}.brand .mark{width:27px;height:18px}
     header{gap:8px}
     .lang-select{max-width:6.6em;font-size:12px;padding:7px 20px 7px 9px;background-position:calc(100% - 12px) 52%,calc(100% - 7px) 52%}
     .row{grid-template-columns:62px 30px 40px 32px 1fr 32px;gap:7px;padding:9px 4px}
@@ -320,8 +323,8 @@
 <div class="wrap">
   <header>
     <div class="brand shadow-text">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="26" cy="26" r="12" fill="#ffd36b"/><path d="M20 48h26a10 10 0 0 0 0-20 14 14 0 0 0-26 3 9 9 0 0 0 0 17z" fill="#fff" opacity=".95"/></svg>
-      Nimbo
+      <img class="mark" src="/icons/logo-mark.png" alt="" width="36" height="24">
+      nimbo
     </div>
     <div class="tools">
       <button class="ghost" id="installBtn" hidden>Install app</button>
@@ -938,7 +941,8 @@ async function makeCard() {
   g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, W, H);
   const font = (w, s) => `${w} ${s}px "Bricolage Grotesque", "Noto Sans Devanagari", system-ui, sans-serif`;
   g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
-  g.font = font(700, 40); g.fillText('☀ Nimbo', 80, 120);
+  try { g.drawImage(await loadImg('/icons/logo-mark.png'), 80, 74, 72, 48); } catch { /* logo is decoration */ }
+  g.font = font(700, 44); g.fillText('nimbo', 166, 116);
   g.font = font(800, 104); g.fillText(d.location.name, 80, 290, W - 160);
   g.font = font(500, 40); g.globalAlpha = 0.85;
   g.fillText([d.location.region, d.location.country].filter(Boolean).join(', '), 80, 350, W - 160);
